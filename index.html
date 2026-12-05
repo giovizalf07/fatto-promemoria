@@ -1489,15 +1489,13 @@
       document.body.addEventListener('touchstart', initAudioContext, { once: true });
       document.body.addEventListener('click', initAudioContext, { once: true });
     });
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(() => console.log('Service Worker registrato'))
+          .catch((err) => console.error('Errore SW:', err));
+      });
+    }
   </script>
 </body>
-  <script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js')
-        .then(() => console.log('Service Worker registrato'))
-        .catch((err) => console.error('Errore SW:', err));
-    });
-  }
-</script>
 </html>
