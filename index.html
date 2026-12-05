@@ -7,9 +7,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Fatto! — Appunti & Promemoria Insistenti</title>
-  <link rel="manifest" href="manifest.json">
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <meta name="theme-color" content="#4f46e5">
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -56,7 +56,6 @@
   </script>
 
   <style>
-    /* Ottimizzazioni touch e scrollbar per esperienza app nativa */
     * {
       -webkit-tap-highlight-color: transparent;
     }
@@ -81,7 +80,7 @@
 </head>
 <body class="text-slate-800 bg-slate-100 flex justify-center min-h-screen select-none">
 
-  <!-- Contenitore principale mobile-first (centrato su desktop, full-screen su smartphone) -->
+  <!-- Contenitore principale mobile-first -->
   <div id="app-shell" class="w-full max-w-md bg-slate-50 min-h-screen flex flex-col relative shadow-2xl border-x border-slate-200/70 overflow-x-hidden">
 
     <!-- HEADER COMPATTO -->
@@ -104,19 +103,16 @@
 
         <!-- Controlli rapidi audio, notifiche e info -->
         <div class="flex items-center gap-1.5">
-          <!-- Toggle Audio WebAudio -->
           <button id="btn-toggle-sound" type="button" onclick="toggleSound()" title="Attiva/Disattiva Suono"
             class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 transition flex items-center justify-center text-slate-700">
             <i id="icon-sound" data-lucide="volume-2" class="w-5 h-5 text-indigo-600"></i>
           </button>
 
-          <!-- Test Suono / Notifica rapida -->
-          <button type="button" onclick="testNotificationSound()" title="Prova suono e notifica"
+          <button type="button" onclick="testNotificationSound()" title="Prova suono e notifica nella tendina"
             class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 transition flex items-center justify-center text-slate-700">
             <i data-lucide="play" class="w-4 h-4 text-slate-600"></i>
           </button>
 
-          <!-- Guida Installazione & Info -->
           <button type="button" onclick="openInfoModal()" title="Guida e Info PWA"
             class="w-10 h-10 rounded-xl bg-indigo-50 hover:bg-indigo-100 active:scale-95 transition flex items-center justify-center text-indigo-600">
             <i data-lucide="help-circle" class="w-5 h-5"></i>
@@ -129,8 +125,8 @@
         <div class="flex items-start gap-2.5">
           <i data-lucide="bell-off" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
           <div class="text-xs text-amber-900 leading-snug">
-            <span class="font-bold block">Notifiche di sistema disattivate</span>
-            <span id="permission-desc">Attivale per ricevere avvisi anche mentre usi altre app.</span>
+            <span class="font-bold block">Notifiche nella tendina disattivate</span>
+            <span id="permission-desc">Attivale per ricevere le notifiche nella tendina del telefono.</span>
           </div>
         </div>
         <button id="btn-request-perm" type="button" onclick="requestNotificationPermission()"
@@ -140,7 +136,7 @@
       </div>
     </header>
 
-    <!-- SELETTORE DATA (Oggi, Domani, Calendario) -->
+    <!-- SELETTORE DATA -->
     <section class="bg-white border-b border-slate-200/70 px-4 py-3">
       <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
         <button type="button" id="date-btn-today" onclick="selectQuickDate('today')"
@@ -194,10 +190,9 @@
 
     <!-- LISTA APPUNTI / TASK GIORNALIERI -->
     <main id="tasks-container" class="flex-1 px-4 py-3 space-y-3 pb-32 overflow-y-auto">
-      <!-- Popolato dinamicamente via JS -->
     </main>
 
-    <!-- TOAST FEEDBACK (Sostituisce alert()) -->
+    <!-- TOAST FEEDBACK -->
     <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-sm pointer-events-none flex flex-col gap-2"></div>
 
     <!-- BOTTOM NAVIGATION + FAB NUOVO APPUNTO -->
@@ -208,7 +203,6 @@
         <span class="text-[10px] font-semibold mt-0.5">Demo</span>
       </button>
 
-      <!-- Pulsante Principale Grande per il Pollice -->
       <button type="button" onclick="openTaskModal()"
         class="flex-1 py-3.5 px-5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white font-bold text-sm shadow-lg shadow-indigo-200 flex items-center justify-center gap-2 transition">
         <i data-lucide="plus-circle" class="w-5 h-5"></i>
@@ -222,12 +216,9 @@
       </button>
     </footer>
 
-    <!-- ===================================================================== -->
-    <!-- MODAL ALLARME ATTIVO ("NAGGING REMINDER" AD ALTA VISIBILITÀ)           -->
-    <!-- ===================================================================== -->
+    <!-- MODAL ALLARME ATTIVO -->
     <div id="alarm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 animate-fade-in">
       <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border-2 border-rose-500 overflow-hidden animate-slide-up">
-        <!-- Intestazione Allarme Pulsante -->
         <div id="alarm-modal-header" class="bg-rose-600 text-white px-5 py-4 flex items-center justify-between">
           <div class="flex items-center gap-3">
             <div class="w-11 h-11 rounded-2xl bg-white/20 flex items-center justify-center animate-ring">
@@ -245,7 +236,6 @@
           </span>
         </div>
 
-        <!-- Corpo Appunto Scaduto -->
         <div class="p-5">
           <div class="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-1.5">
             <i data-lucide="clock" class="w-4 h-4 text-rose-500"></i>
@@ -259,16 +249,14 @@
           </p>
 
           <p class="mt-3 text-xs text-slate-500 bg-slate-100 p-3 rounded-xl leading-relaxed">
-            <strong class="text-slate-700">Attenzione:</strong> Questo promemoria continuerà a suonare e notificarti finché non confermi di averlo completato.
+            <strong class="text-slate-700">Attenzione:</strong> Questo promemoria continuerà a mandarti notifiche nella tendina finché non confermi di averlo completato.
           </p>
 
-          <!-- Se ci sono più task in allarme contemporaneamente -->
           <div id="alarm-queue-info" class="hidden mt-3 text-xs font-bold text-rose-600 flex items-center gap-1.5">
             <i data-lucide="layers" class="w-4 h-4"></i>
             <span id="alarm-queue-text">+1 altro promemoria in attesa</span>
           </div>
 
-          <!-- Pulsanti Azione Pollice -->
           <div class="mt-5 space-y-2.5">
             <button type="button" onclick="completeActiveAlarmTask()"
               class="w-full py-4 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-extrabold text-base shadow-lg shadow-emerald-200 flex items-center justify-center gap-2.5 transition">
@@ -279,16 +267,14 @@
             <button type="button" onclick="snoozeActiveAlarmTask()"
               class="w-full py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-700 font-bold text-sm flex items-center justify-center gap-2 transition">
               <i data-lucide="alarm-clock-plus" class="w-4 h-4 text-slate-600"></i>
-              <span id="btn-snooze-label">Posticipa di 5 min (continuerà a suonare)</span>
+              <span id="btn-snooze-label">Posticipa di 5 min (continuerà a notificare)</span>
             </button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- MODAL CREA / MODIFICA APPUNTO                                         -->
-    <!-- ===================================================================== -->
+    <!-- MODAL CREA / MODIFICA APPUNTO -->
     <div id="task-modal" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center">
       <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 safe-bottom animate-slide-up max-h-[92vh] overflow-y-auto">
         <div class="flex items-center justify-between pb-3 border-b border-slate-100">
@@ -302,7 +288,6 @@
         <form id="task-form" onsubmit="saveTask(event)" class="mt-4 space-y-4">
           <input type="hidden" id="task-id" />
 
-          <!-- Titolo / Testo Appunto -->
           <div>
             <label for="task-title" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
               Cosa devi fare? *
@@ -311,7 +296,6 @@
               class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-200 outline-none text-base font-medium text-slate-900 transition resize-none"></textarea>
           </div>
 
-          <!-- Data e Ora di Inizio -->
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label for="task-date" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
@@ -329,7 +313,6 @@
             </div>
           </div>
 
-          <!-- Pulsanti rapidi orario (+1m, +5m, +15m, +1h) per test veloce -->
           <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
             <span class="text-[11px] font-semibold text-slate-400 mr-1 shrink-0">Rapido:</span>
             <button type="button" onclick="setQuickOffsetMinutes(1)" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold shrink-0 hover:bg-indigo-100">Tra 1 min</button>
@@ -338,7 +321,6 @@
             <button type="button" onclick="setQuickOffsetMinutes(60)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold shrink-0 hover:bg-slate-200">Tra 1 ora</button>
           </div>
 
-          <!-- Frequenza di ripetizione insistente -->
           <div>
             <label for="task-repeat" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
               Insistenza (ripeti finché non è fatto)
@@ -354,7 +336,6 @@
             </select>
           </div>
 
-          <!-- Livello di Urgenza / Priorità -->
           <div>
             <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
               Livello di Urgenza
@@ -381,7 +362,6 @@
             </div>
           </div>
 
-          <!-- Pulsante Salva -->
           <div class="pt-2 flex gap-2.5">
             <button type="button" onclick="closeTaskModal()"
               class="w-1/3 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
@@ -396,9 +376,7 @@
       </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- MODAL GUIDA RAPIDA / INSTALLAZIONE SU TELEFONO (PWA)                  -->
-    <!-- ===================================================================== -->
+    <!-- MODAL GUIDA RAPIDA -->
     <div id="info-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center">
       <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 safe-bottom animate-slide-up max-h-[88vh] overflow-y-auto">
         <div class="flex items-center justify-between pb-3 border-b border-slate-100">
@@ -406,7 +384,7 @@
             <div class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center">
               <i data-lucide="smartphone" class="w-4 h-4"></i>
             </div>
-            <h2 class="text-base font-extrabold text-slate-900">Come usarla al meglio su Smartphone</h2>
+            <h2 class="text-base font-extrabold text-slate-900">Notifiche nella tendina su Android</h2>
           </div>
           <button type="button" onclick="closeInfoModal()"
             class="w-9 h-9 rounded-xl bg-slate-100 text-slate-500 hover:text-slate-800 flex items-center justify-center">
@@ -418,48 +396,33 @@
           <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-100">
             <h3 class="font-extrabold text-indigo-950 text-sm mb-1 flex items-center gap-1.5">
               <i data-lucide="bell-ring" class="w-4 h-4 text-indigo-600"></i>
-              Come funzionano i solleciti insistenti
+              Notifiche di sistema ripetute
             </h3>
             <p class="text-indigo-900/80">
-              All'ora stabilita parte l'allarme sonoro, la vibrazione e la notifica. Finché non premi <strong>"Segna come completato / Task fatta"</strong>, l'app ti invierà un nuovo sollecito all'intervallo scelto (es. ogni 1 o 5 minuti).
+              All'ora impostata riceverai una notifica nella <strong>tendina di Android</strong> con suono, vibrazione e il tasto rapido <strong>"✅ Task fatta"</strong>. Finché non la completi, continuerà a mandartene una nuova ad ogni intervallo scelto.
             </p>
-          </div>
-
-          <div>
-            <h3 class="font-extrabold text-slate-900 text-sm mb-1.5">1. Aggiungi alla schermata Home (App Nativa)</h3>
-            <ul class="space-y-2">
-              <li class="flex items-start gap-2 bg-slate-50 p-2.5 rounded-xl">
-                <span class="font-extrabold text-slate-900 shrink-0">iPhone (Safari):</span>
-                <span>Tocca l'icona <strong>Condividi</strong> in basso e seleziona <strong>"Aggiungi alla schermata Home"</strong>.</span>
-              </li>
-              <li class="flex items-start gap-2 bg-slate-50 p-2.5 rounded-xl">
-                <span class="font-extrabold text-slate-900 shrink-0">Android (Chrome):</span>
-                <span>Tocca i <strong>3 puntini</strong> in alto a destra e seleziona <strong>"Aggiungi a schermata Home"</strong> o <strong>"Installa app"</strong>.</span>
-              </li>
-            </ul>
           </div>
 
           <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200">
             <h3 class="font-extrabold text-amber-900 text-sm mb-1 flex items-center gap-1.5">
-              <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600"></i>
-              Importante per i browser mobile
+              <i data-lucide="battery-charging" class="w-4 h-4 text-amber-600"></i>
+              Impostazione fondamentale su Android
             </h3>
             <p class="text-amber-900/90">
-              Per garantire che i timer e gli allarmi sonori suonino puntuali, tieni la scheda aperta (anche in background) ed evita di chiudere completamente il browser dalla lista delle app recenti. Assicurati inoltre che il telefono non sia in modalità <em>Silenzioso / Non disturbare</em>.
+              1. Tieni lunga la pressione sull'icona dell'app <strong>Fatto!</strong> > <strong>Informazioni app</strong> > <strong>Batteria</strong> > seleziona <strong>"Senza restrizioni"</strong>.<br/>
+              2. Non chiudere l'app con lo swipe dal multitasking: lasciala aperta in background mentre usi altre app.
             </p>
           </div>
         </div>
 
         <button type="button" onclick="closeInfoModal()"
           class="mt-5 w-full py-3.5 rounded-2xl bg-indigo-600 text-white font-extrabold text-sm shadow-md">
-          Ho capito, iniziamo!
+          Ho capito!
         </button>
       </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- MODAL CONFERMA PERSONALIZZATO (Sostituisce confirm())                 -->
-    <!-- ===================================================================== -->
+    <!-- MODAL CONFERMA PERSONALIZZATO -->
     <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
       <div class="w-full max-w-sm bg-white rounded-3xl shadow-2xl p-5 animate-fade-in">
         <h3 id="confirm-title" class="text-base font-extrabold text-slate-900">Conferma azione</h3>
@@ -480,11 +443,6 @@
   </div>
 
   <script>
-    /**
-     * =========================================================================
-     * STATO DELL'APPLICAZIONE E PERSISTENZA IN LOCALSTORAGE
-     * =========================================================================
-     */
     const STORAGE_KEY = 'fatto_nagging_tasks_v1';
     const SETTINGS_KEY = 'fatto_nagging_settings_v1';
 
@@ -493,23 +451,16 @@
       soundEnabled: true,
     };
 
-    let selectedDate = getTodayStr(); // YYYY-MM-DD
-    let currentFilter = 'all';        // 'all' | 'alarm' | 'pending' | 'completed'
-    let activeAlarmTaskId = null;     // ID del task attualmente mostrato nel modal allarme
-    let audioCtx = null;              // Istanza Web Audio API
+    let selectedDate = getTodayStr();
+    let currentFilter = 'all';
+    let activeAlarmTaskId = null;
+    let audioCtx = null;
     let confirmCallback = null;
 
-    /**
-     * Restituisce la data odierna in formato YYYY-MM-DD (ora locale)
-     */
     function getTodayStr() {
-      const now = new Date();
-      return formatDateYYYYMMDD(now);
+      return formatDateYYYYMMDD(new Date());
     }
 
-    /**
-     * Restituisce la data di domani in formato YYYY-MM-DD
-     */
     function getTomorrowStr() {
       const d = new Date();
       d.setDate(d.getDate() + 1);
@@ -523,21 +474,16 @@
       return `${y}-${m}-${d}`;
     }
 
-    /**
-     * Carica dati e impostazioni da localStorage; se vuoto pre-popola con esempi demo
-     */
     function loadState() {
       try {
         const savedSettings = localStorage.getItem(SETTINGS_KEY);
         if (savedSettings) {
           settings = { ...settings, ...JSON.parse(savedSettings) };
         }
-
         const savedTasks = localStorage.getItem(STORAGE_KEY);
         if (savedTasks !== null) {
           tasks = JSON.parse(savedTasks);
         } else {
-          // Pre-popola con 2 esempi dimostrativi chiari alla prima apertura
           createDemoData();
         }
       } catch (err) {
@@ -555,19 +501,10 @@
       }
     }
 
-    /**
-     * Genera 2 task dimostrativi per mostrare subito come funzionano i solleciti
-     */
     function createDemoData() {
       const now = new Date();
       const today = getTodayStr();
 
-      // Task 1: già scaduto di 1 minuto così l'utente vede subito il comportamento "In allarme"
-      const pastTime = new Date(now.getTime() - 60 * 1000);
-      const pastHH = String(pastTime.getHours()).padStart(2, '0');
-      const pastMM = String(pastTime.getMinutes()).padStart(2, '0');
-
-      // Task 2: programmato tra 15 minuti
       const futureTime = new Date(now.getTime() + 15 * 60 * 1000);
       const futHH = String(futureTime.getHours()).padStart(2, '0');
       const futMM = String(futureTime.getMinutes()).padStart(2, '0');
@@ -575,24 +512,11 @@
       tasks = [
         {
           id: 'demo-1',
-          title: 'Prendere integratore / bere un bicchiere d\'acqua (Esempio attivo)',
-          date: today,
-          time: `${pastHH}:${pastMM}`,
-          repeatMinutes: 1,
-          priority: 'high',
-          completed: false,
-          nagCount: 1,
-          lastNotifiedAt: now.getTime(),
-          snoozedUntil: null,
-          createdAt: now.getTime() - 120000
-        },
-        {
-          id: 'demo-2',
-          title: 'Inviare documento importante via email',
+          title: 'Esempio: Bere un bicchiere d\'acqua',
           date: today,
           time: `${futHH}:${futMM}`,
-          repeatMinutes: 5,
-          priority: 'critical',
+          repeatMinutes: 1,
+          priority: 'high',
           completed: false,
           nagCount: 0,
           lastNotifiedAt: null,
@@ -606,21 +530,17 @@
     function resetDemoTasks() {
       openConfirmModal(
         'Ripristina esempi demo',
-        'Vuoi aggiungere nuovamente gli appunti dimostrativi per testare gli allarmi?',
+        'Vuoi aggiungere nuovamente un appunto dimostrativo?',
         () => {
           createDemoData();
           selectedDate = getTodayStr();
           renderAll();
-          showToast('Esempi dimostrativi ripristinati!', 'info');
+          showToast('Esempio ripristinato!', 'info');
         }
       );
     }
 
-    /**
-     * =========================================================================
-     * MOTORE AUDIO (WEB AUDIO API - SUONO GRADEVOLE MA EFFICACE)
-     * =========================================================================
-     */
+    /* ==================== MOTORE AUDIO ==================== */
     function initAudioContext() {
       if (!audioCtx) {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -633,9 +553,6 @@
       }
     }
 
-    /**
-     * Riproduce una melodia di sollecito a doppio/triplo tono in base alla priorità
-     */
     function playAlarmSound(priority = 'normal') {
       if (!settings.soundEnabled) return;
 
@@ -644,10 +561,9 @@
         if (!audioCtx) return;
 
         const now = audioCtx.currentTime;
-        // Sequenza di note armoniche (Do5 - Mi5 - Sol5 - Do6)
         const notes = priority === 'critical'
-          ? [587.33, 783.99, 987.77, 1174.66] // Re-Sol-Si-Re più brillante e urgente
-          : [523.25, 659.25, 783.99];         // Do-Mi-Sol gradevole
+          ? [587.33, 783.99, 987.77, 1174.66]
+          : [523.25, 659.25, 783.99];
 
         notes.forEach((freq, idx) => {
           const osc = audioCtx.createOscillator();
@@ -667,12 +583,11 @@
           osc.stop(now + idx * 0.13 + 0.38);
         });
 
-        // Vibrazione su smartphone se supportata
         if ('vibrate' in navigator) {
           navigator.vibrate(priority === 'critical' ? [250, 100, 250, 100, 400] : [200, 100, 200]);
         }
       } catch (e) {
-        console.warn('Audio non riproducibile prima dell\'interazione utente:', e);
+        console.warn('Audio non riproducibile:', e);
       }
     }
 
@@ -683,9 +598,9 @@
       updateSoundIcon();
       if (settings.soundEnabled) {
         playAlarmSound('normal');
-        showToast('Suono promemoria attivato', 'success');
+        showToast('Suono attivato', 'success');
       } else {
-        showToast('Suono promemoria disattivato (solo visivo/notifica)', 'info');
+        showToast('Suono disattivato (solo notifica tendina)', 'info');
       }
     }
 
@@ -701,18 +616,15 @@
       initAudioContext();
       playAlarmSound('high');
       sendBrowserNotification(
-        'Test Promemoria — Fatto!',
-        'Così suonerà e ti avviserà l\'app finché non completi i tuoi task.',
-        'test-notif'
+        '🔔 Test Notifica nella Tendina — Fatto!',
+        'Così appariranno i solleciti nella tendina del tuo telefono finché non li completi.',
+        'test-notif',
+        null
       );
-      showToast('Test suono e notifica inviato!', 'info');
+      showToast('Notifica inviata nella tendina!', 'info');
     }
 
-    /**
-     * =========================================================================
-     * GESTIONE NOTIFICHE BROWSER (NOTIFICATION API)
-     * =========================================================================
-     */
+    /* ==================== NOTIFICHE NELLA TENDINA (SERVICE WORKER) ==================== */
     function checkNotificationPermissionUI() {
       const banner = document.getElementById('permission-banner');
       const desc = document.getElementById('permission-desc');
@@ -720,7 +632,7 @@
 
       if (!('Notification' in window)) {
         banner.classList.remove('hidden');
-        desc.textContent = 'Il tuo browser non supporta le notifiche esterne: useremo gli allarmi sonori e visivi in-app.';
+        desc.textContent = 'Browser non compatibile con le notifiche nella tendina.';
         btn.classList.add('hidden');
         return;
       }
@@ -729,7 +641,7 @@
         banner.classList.add('hidden');
       } else if (Notification.permission === 'denied') {
         banner.classList.remove('hidden');
-        desc.textContent = 'Permesso negato nelle impostazioni del browser. Gli allarmi suoneranno comunque dentro l\'app.';
+        desc.textContent = 'Permesso notifiche bloccato. Sbloccalo dalle impostazioni del sito in Chrome.';
         btn.classList.add('hidden');
       } else {
         banner.classList.remove('hidden');
@@ -739,31 +651,55 @@
 
     async function requestNotificationPermission() {
       initAudioContext();
-      if (!('Notification' in window)) {
-        showToast('Notifiche di sistema non supportate su questo dispositivo.', 'warning');
-        return;
-      }
+      if (!('Notification' in window)) return;
 
       try {
         const permission = await Notification.requestPermission();
         checkNotificationPermissionUI();
         if (permission === 'granted') {
           playAlarmSound('normal');
-          sendBrowserNotification('Notifiche Attivate!', 'Riceverai solleciti insistenti finché non completi i tuoi appunti.');
-          showToast('Notifiche attivate con successo!', 'success');
+          sendBrowserNotification(
+            '✅ Notifiche nella tendina attive!',
+            'Riceverai un avviso qui nella tendina finché non completi i tuoi task.',
+            'welcome-notif',
+            null
+          );
+          showToast('Notifiche nella tendina attivate!', 'success');
         } else {
-          showToast('Permesso non concesso. Useremo gli allarmi in-app.', 'warning');
+          showToast('Permesso notifiche non concesso.', 'warning');
         }
       } catch (err) {
-        console.error('Errore richiesta permesso notifiche:', err);
-        showToast('Impossibile richiedere permessi in questa finestra.', 'warning');
+        console.error('Errore permesso notifiche:', err);
       }
     }
 
-    function sendBrowserNotification(title, body, tag = 'fatto-reminder') {
+    async function sendBrowserNotification(title, body, tag = 'fatto-reminder', taskId = null) {
       if (!('Notification' in window) || Notification.permission !== 'granted') return;
 
       try {
+        // Su Android Chrome, la notifica nella tendina DEVE passare dal Service Worker
+        if ('serviceWorker' in navigator) {
+          const registration = await navigator.serviceWorker.ready;
+          if (registration && registration.showNotification) {
+            await registration.showNotification(title, {
+              body: body,
+              icon: './icon.svg',
+              badge: './icon.svg',
+              tag: tag,
+              renotify: true,
+              requireInteraction: true,
+              vibrate: [300, 100, 300, 100, 400],
+              data: { taskId: taskId },
+              actions: taskId ? [
+                { action: 'complete', title: '✅ Task fatta' },
+                { action: 'open', title: '📱 Apri app' }
+              ] : []
+            });
+            return;
+          }
+        }
+
+        // Fallback per browser desktop
         const notif = new Notification(title, {
           body: body,
           tag: tag,
@@ -775,17 +711,11 @@
           notif.close();
         };
       } catch (e) {
-        // Su alcuni browser mobile Android Chrome, new Notification() richiede un ServiceWorker;
-        // in tal caso il fallback audio + modal in-app garantisce comunque l'avviso.
-        console.warn('Fallback a notifica in-app:', e);
+        console.warn('Errore invio notifica di sistema:', e);
       }
     }
 
-    /**
-     * =========================================================================
-     * MOTORE DI CONTROLLO PERSISTENTE ("NAGGING SCHEDULER")
-     * =========================================================================
-     */
+    /* ==================== MOTORE SOLLECITI INSISTENTI ==================== */
     function getTaskScheduledTimestamp(task) {
       const [year, month, day] = task.date.split('-').map(Number);
       const [hour, minute] = task.time.split(':').map(Number);
@@ -798,9 +728,6 @@
       return nowMs >= scheduledMs;
     }
 
-    /**
-     * Controlla ogni 5 secondi se qualche task è scaduto e deve inviare un nuovo sollecito
-     */
     function runNaggingEngine() {
       const now = Date.now();
       let stateChanged = false;
@@ -810,9 +737,8 @@
         if (task.completed) return;
 
         const scheduledMs = getTaskScheduledTimestamp(task);
-        if (now < scheduledMs) return; // Non ancora scaduto
+        if (now < scheduledMs) return;
 
-        // Se posticipato temporaneamente (snooze)
         if (task.snoozedUntil && now < task.snoozedUntil) {
           return;
         }
@@ -828,12 +754,12 @@
           stateChanged = true;
           newlyTriggeredTask = task;
 
-          // Invia notifica di sistema
           const priorityLabel = task.priority === 'critical' ? 'URGENTE' : (task.priority === 'high' ? 'Importante' : 'Promemoria');
           sendBrowserNotification(
             `🔔 Sollecito #${task.nagCount} (${priorityLabel})`,
-            `${task.title} — Clicca qui e segna come completato!`,
-            `task-${task.id}`
+            `${task.title} — Premi "Task fatta" o apri l'app!`,
+            `task-${task.id}`,
+            task.id
           );
         }
       });
@@ -843,7 +769,6 @@
         renderAll();
       }
 
-      // Se è scattato un nuovo sollecito o c'è un task scaduto non ancora aperto nel modal
       if (newlyTriggeredTask) {
         playAlarmSound(newlyTriggeredTask.priority);
         openAlarmModal(newlyTriggeredTask.id);
@@ -852,9 +777,6 @@
       }
     }
 
-    /**
-     * Mostra il modal ad alta visibilità per il task in allarme
-     */
     function openAlarmModal(taskId) {
       const task = tasks.find(t => t.id === taskId && !t.completed);
       if (!task) return;
@@ -864,7 +786,6 @@
       const header = document.getElementById('alarm-modal-header');
       const badge = document.getElementById('alarm-priority-badge');
 
-      // Adatta colori in base alla priorità
       if (task.priority === 'critical') {
         header.className = 'bg-rose-600 text-white px-5 py-4 flex items-center justify-between';
         badge.className = 'px-2.5 py-1 rounded-xl text-xs font-extrabold bg-white text-rose-600';
@@ -883,7 +804,7 @@
       document.getElementById('alarm-time-info').textContent = `Previsto alle ${task.time}`;
       document.getElementById('alarm-repeat-info').textContent = `Ripete ogni ${task.repeatMinutes} min`;
       document.getElementById('alarm-task-title').textContent = task.title;
-      document.getElementById('btn-snooze-label').textContent = `Posticipa di ${task.repeatMinutes} min (continuerà a suonare)`;
+      document.getElementById('btn-snooze-label').textContent = `Posticipa di ${task.repeatMinutes} min (continuerà a notificare)`;
 
       updateAlarmBadgeAndQueue();
       modal.classList.remove('hidden');
@@ -916,14 +837,10 @@
       }
     }
 
-    /**
-     * Completa il task attivo nel modal di allarme e passa all'eventuale successivo in coda
-     */
     function completeActiveAlarmTask() {
       if (!activeAlarmTaskId) return;
       toggleTaskCompleted(activeAlarmTaskId, true);
 
-      // Controlla se ci sono altri task scaduti non completati
       const now = Date.now();
       const nextAlarming = tasks.find(t => isTaskDueOrAlarming(t, now));
       if (nextAlarming) {
@@ -933,9 +850,6 @@
       }
     }
 
-    /**
-     * Posticipa di X minuti il task corrente, ma resta attivo e riprenderà a suonare
-     */
     function snoozeActiveAlarmTask() {
       if (!activeAlarmTaskId) return;
       const task = tasks.find(t => t.id === activeAlarmTaskId);
@@ -945,10 +859,9 @@
         task.lastNotifiedAt = Date.now();
         saveState();
         renderAll();
-        showToast(`Posticipato di ${mins} min. Suonerà di nuovo finché non lo completi!`, 'warning');
+        showToast(`Posticipato di ${mins} min.`, 'warning');
       }
 
-      // Se c'è un altro allarme non posticipato, mostralo, altrimenti chiudi
       const now = Date.now();
       const nextAlarming = tasks.find(t => isTaskDueOrAlarming(t, now) && (!t.snoozedUntil || now >= t.snoozedUntil) && t.id !== activeAlarmTaskId);
       if (nextAlarming) {
@@ -958,11 +871,7 @@
       }
     }
 
-    /**
-     * =========================================================================
-     * CRUD APPUNTI / TASK
-     * =========================================================================
-     */
+    /* ==================== CRUD APPUNTI ==================== */
     function openTaskModal(editTaskId = null) {
       initAudioContext();
       const modal = document.getElementById('task-modal');
@@ -990,12 +899,11 @@
         titleInput.value = '';
         dateInput.value = selectedDate;
 
-        // Imposta di default l'orario tra 5 minuti
-        const next5 = new Date(Date.now() + 5 * 60 * 1000);
-        const hh = String(next5.getHours()).padStart(2, '0');
-        const mm = String(next5.getMinutes()).padStart(2, '0');
+        const next1 = new Date(Date.now() + 1 * 60 * 1000);
+        const hh = String(next1.getHours()).padStart(2, '0');
+        const mm = String(next1.getMinutes()).padStart(2, '0');
         timeInput.value = `${hh}:${mm}`;
-        repeatInput.value = '5';
+        repeatInput.value = '1';
         document.querySelector('input[name="task-priority"][value="normal"]').checked = true;
       }
 
@@ -1038,7 +946,6 @@
             time,
             repeatMinutes,
             priority,
-            // Resetta lo stato di notifica se l'utente ha cambiato orario/data
             lastNotifiedAt: null,
             snoozedUntil: null
           };
@@ -1059,7 +966,7 @@
           createdAt: Date.now()
         };
         tasks.push(newTask);
-        showToast('Promemoria salvato! Ti avviserò finché non è fatto.', 'success');
+        showToast('Promemoria salvato! Riceverai notifiche finché non è fatto.', 'success');
       }
 
       selectedDate = date;
@@ -1077,7 +984,7 @@
       task.completed = forceComplete !== null ? forceComplete : !task.completed;
       if (task.completed) {
         task.snoozedUntil = null;
-        showToast('Ottimo lavoro! Task segnata come completata.', 'success');
+        showToast('Task segnata come completata!', 'success');
       } else {
         task.lastNotifiedAt = null;
         showToast('Task riattivata.', 'info');
@@ -1103,13 +1010,13 @@
     function clearCompletedTasks() {
       const completedCount = tasks.filter(t => t.date === selectedDate && t.completed).length;
       if (completedCount === 0) {
-        showToast('Nessun appunto completato da rimuovere per questa data.', 'info');
+        showToast('Nessun appunto completato da rimuovere.', 'info');
         return;
       }
 
       openConfirmModal(
         'Pulisci completati',
-        `Vuoi rimuovere ${completedCount} appunt${completedCount === 1 ? 'o completato' : 'i completati'} di questa giornata?`,
+        `Vuoi rimuovere ${completedCount} appunt${completedCount === 1 ? 'o completato' : 'i completati'}?`,
         () => {
           tasks = tasks.filter(t => !(t.date === selectedDate && t.completed));
           saveState();
@@ -1119,11 +1026,7 @@
       );
     }
 
-    /**
-     * =========================================================================
-     * NAVIGAZIONE DATE E FILTRI
-     * =========================================================================
-     */
+    /* ==================== DATE, FILTRI E RENDERING ==================== */
     function selectQuickDate(type) {
       selectedDate = type === 'tomorrow' ? getTomorrowStr() : getTodayStr();
       renderAll();
@@ -1156,11 +1059,6 @@
       return formatted;
     }
 
-    /**
-     * =========================================================================
-     * RENDERING DELL'INTERFACCIA
-     * =========================================================================
-     */
     function renderAll() {
       renderDateSelector();
       renderFilterButtons();
@@ -1197,7 +1095,6 @@
 
       document.getElementById('selected-date-readable').textContent = formatReadableDate(selectedDate);
 
-      // Calcolo progresso giornaliero
       const dayTasks = tasks.filter(t => t.date === selectedDate);
       const completedCount = dayTasks.filter(t => t.completed).length;
       const totalCount = dayTasks.length;
@@ -1244,7 +1141,6 @@
         filtered = filtered.filter(t => t.completed);
       }
 
-      // Ordina: prima quelli in allarme, poi da fare per orario, infine completati
       filtered.sort((a, b) => {
         if (a.completed !== b.completed) return a.completed ? 1 : -1;
         const aAlarm = isTaskDueOrAlarming(a, now);
@@ -1261,7 +1157,7 @@
             </div>
             <h3 class="text-sm font-extrabold text-slate-800">Nessun appunto qui</h3>
             <p class="text-xs text-slate-500 mt-1 max-w-[240px]">
-              Tocca <strong>"Nuovo Appunto"</strong> in basso per aggiungere una cosa da fare con promemoria insistente.
+              Tocca <strong>"Nuovo Appunto"</strong> in basso per aggiungere una cosa da fare con notifiche nella tendina.
             </p>
           </div>
         `;
@@ -1272,14 +1168,12 @@
         const isAlarming = isTaskDueOrAlarming(task, now);
         const isSnoozed = isAlarming && task.snoozedUntil && now < task.snoozedUntil;
 
-        // Configurazione badge priorità
         const priorityConfig = {
           normal: { label: 'Normale', cls: 'bg-sky-50 text-sky-700 border-sky-200' },
           high: { label: 'Alta', cls: 'bg-amber-50 text-amber-700 border-amber-200' },
           critical: { label: 'Critica', cls: 'bg-rose-50 text-rose-700 border-rose-200' }
         }[task.priority || 'normal'];
 
-        // Stile card in base allo stato
         let cardBorder = 'border-slate-200/90 bg-white';
         if (task.completed) {
           cardBorder = 'border-slate-200/60 bg-slate-50/80 opacity-75';
@@ -1290,7 +1184,6 @@
         return `
           <article class="rounded-3xl border ${cardBorder} p-4 shadow-xs transition-all">
             <div class="flex items-start justify-between gap-3">
-              <!-- Pulsante Checkbox Grande Pollice -->
               <button type="button" onclick="toggleTaskCompleted('${task.id}')"
                 aria-label="Segna come completato"
                 class="mt-0.5 w-7 h-7 rounded-xl border-2 flex items-center justify-center shrink-0 transition active:scale-90 ${
@@ -1303,10 +1196,8 @@
                 <i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>
               </button>
 
-              <!-- Contenuto Appunto -->
               <div class="flex-1 min-w-0">
                 <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
-                  <!-- Orario -->
                   <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-extrabold ${
                     task.completed
                       ? 'bg-slate-200/70 text-slate-500'
@@ -1318,26 +1209,22 @@
                     ${task.time}
                   </span>
 
-                  <!-- Ripetizione -->
                   <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600">
                     <i data-lucide="repeat" class="w-3 h-3"></i>
                     ogni ${task.repeatMinutes}m
                   </span>
 
-                  <!-- Priorità -->
                   <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold border ${priorityConfig.cls}">
                     ${priorityConfig.label}
                   </span>
                 </div>
 
-                <!-- Testo dell'appunto -->
                 <p class="text-sm font-bold leading-snug break-words ${
                   task.completed ? 'line-through text-slate-400' : 'text-slate-900'
                 }">
                   ${escapeHTML(task.title)}
                 </p>
 
-                <!-- Contatore solleciti inviati & stato allarme -->
                 <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2">
                   <div class="flex items-center gap-2">
                     ${
@@ -1359,7 +1246,6 @@
                     }
                   </div>
 
-                  <!-- Azioni Modifica / Elimina -->
                   <div class="flex items-center gap-1">
                     ${
                       !task.completed && isAlarming
@@ -1382,7 +1268,6 @@
               </div>
             </div>
 
-            <!-- Pulsante rapido "Task fatta" ben visibile se il task è in allarme -->
             ${
               !task.completed && isAlarming
                 ? `<button type="button" onclick="toggleTaskCompleted('${task.id}', true)"
@@ -1397,11 +1282,6 @@
       }).join('');
     }
 
-    /**
-     * =========================================================================
-     * UTILITY UI: TOAST, MODALS E OROLOGIO LIVE
-     * =========================================================================
-     */
     function escapeHTML(str) {
       const div = document.createElement('div');
       div.textContent = str;
@@ -1464,11 +1344,7 @@
       document.getElementById('live-clock').textContent = `${dateStr} • ${timeStr}`;
     }
 
-    /**
-     * =========================================================================
-     * INIZIALIZZAZIONE
-     * =========================================================================
-     */
+    /* ==================== INIZIALIZZAZIONE & SERVICE WORKER ==================== */
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
       updateSoundIcon();
@@ -1476,24 +1352,47 @@
       updateLiveClock();
       renderAll();
 
-      // Aggiorna orologio ogni secondo
+      // Controlla se aperta dal pulsante "✅ Task fatta" della notifica nella tendina
+      const params = new URLSearchParams(window.location.search);
+      const completeId = params.get('completeTask');
+      if (completeId) {
+        setTimeout(() => {
+          toggleTaskCompleted(completeId, true);
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }, 300);
+      }
+
       setInterval(updateLiveClock, 1000);
-
-      // Motore di controllo promemoria insistenti ogni 5 secondi
       setInterval(runNaggingEngine, 5000);
-
-      // Primo controllo immediato dopo 800ms
       setTimeout(runNaggingEngine, 800);
 
-      // Sblocca AudioContext al primo tocco sullo schermo (requisito browser mobile)
       document.body.addEventListener('touchstart', initAudioContext, { once: true });
       document.body.addEventListener('click', initAudioContext, { once: true });
     });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        runNaggingEngine();
+      }
+    });
+
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js')
-          .then(() => console.log('Service Worker registrato'))
+          .then((reg) => {
+            reg.update();
+            console.log('Service Worker v3 registrato');
+          })
           .catch((err) => console.error('Errore SW:', err));
+      });
+
+      navigator.serviceWorker.addEventListener('message', (event) => {
+        if (event.data && event.data.type === 'COMPLETE_TASK' && event.data.taskId) {
+          toggleTaskCompleted(event.data.taskId, true);
+          if (activeAlarmTaskId === event.data.taskId) {
+            closeAlarmModal();
+          }
+        }
       });
     }
   </script>
