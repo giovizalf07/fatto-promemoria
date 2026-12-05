@@ -101,37 +101,41 @@
           </div>
         </div>
 
-        <!-- Controlli rapidi audio, notifiche e info -->
+        <!-- Controlli rapidi ntfy, audio e info -->
         <div class="flex items-center gap-1.5">
+          <!-- Configurazione Canale Push ntfy.sh -->
+          <button id="btn-ntfy-config" type="button" onclick="openNtfyModal()" title="Configura Push a schermo spento (ntfy)"
+            class="h-10 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 transition flex items-center gap-1.5 text-xs font-extrabold">
+            <i data-lucide="radio" class="w-4 h-4" id="icon-ntfy"></i>
+            <span id="label-ntfy-status">Push</span>
+          </button>
+
+          <!-- Toggle Audio WebAudio -->
           <button id="btn-toggle-sound" type="button" onclick="toggleSound()" title="Attiva/Disattiva Suono"
             class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 transition flex items-center justify-center text-slate-700">
             <i id="icon-sound" data-lucide="volume-2" class="w-5 h-5 text-indigo-600"></i>
           </button>
 
-          <button type="button" onclick="testNotificationSound()" title="Prova suono e notifica nella tendina"
-            class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 transition flex items-center justify-center text-slate-700">
-            <i data-lucide="play" class="w-4 h-4 text-slate-600"></i>
-          </button>
-
-          <button type="button" onclick="openInfoModal()" title="Guida e Info PWA"
+          <!-- Guida Rapida -->
+          <button type="button" onclick="openInfoModal()" title="Come funziona"
             class="w-10 h-10 rounded-xl bg-indigo-50 hover:bg-indigo-100 active:scale-95 transition flex items-center justify-center text-indigo-600">
             <i data-lucide="help-circle" class="w-5 h-5"></i>
           </button>
         </div>
       </div>
 
-      <!-- BANNER PERMESSI NOTIFICHE BROWSER -->
-      <div id="permission-banner" class="hidden mt-3 p-3 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-2.5">
+      <!-- BANNER CONFIGURAZIONE NTFY PUSH (se non ancora collegato) -->
+      <div id="ntfy-banner" class="hidden mt-3 p-3 rounded-2xl bg-indigo-50 border border-indigo-200 flex items-center justify-between gap-2.5">
         <div class="flex items-start gap-2.5">
-          <i data-lucide="bell-off" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
-          <div class="text-xs text-amber-900 leading-snug">
-            <span class="font-bold block">Notifiche nella tendina disattivate</span>
-            <span id="permission-desc">Attivale per ricevere le notifiche nella tendina del telefono.</span>
+          <i data-lucide="smartphone" class="w-5 h-5 text-indigo-600 shrink-0 mt-0.5"></i>
+          <div class="text-xs text-indigo-950 leading-snug">
+            <span class="font-bold block">Ricevi notifiche anche ad app chiusa</span>
+            <span>Collega il tuo canale gratuito <strong>ntfy.sh</strong> per ricevere avvisi nella tendina a schermo spento.</span>
           </div>
         </div>
-        <button id="btn-request-perm" type="button" onclick="requestNotificationPermission()"
-          class="shrink-0 px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-95 text-white text-xs font-bold shadow-sm transition">
-          Attiva
+        <button type="button" onclick="openNtfyModal()"
+          class="shrink-0 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs font-bold shadow-sm transition">
+          Collega
         </button>
       </div>
     </header>
@@ -197,10 +201,10 @@
 
     <!-- BOTTOM NAVIGATION + FAB NUOVO APPUNTO -->
     <footer class="fixed bottom-0 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 py-2.5 safe-bottom z-30 flex items-center justify-between gap-3">
-      <button type="button" onclick="resetDemoTasks()"
-        class="flex flex-col items-center justify-center px-3 py-1.5 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 active:scale-95 transition">
-        <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
-        <span class="text-[10px] font-semibold mt-0.5">Demo</span>
+      <button type="button" onclick="openNtfyModal()"
+        class="flex flex-col items-center justify-center px-3 py-1.5 rounded-xl text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 active:scale-95 transition">
+        <i data-lucide="radio" class="w-5 h-5"></i>
+        <span class="text-[10px] font-semibold mt-0.5">Canale</span>
       </button>
 
       <button type="button" onclick="openTaskModal()"
@@ -216,7 +220,61 @@
       </button>
     </footer>
 
-    <!-- MODAL ALLARME ATTIVO -->
+    <!-- ===================================================================== -->
+    <!-- MODAL CONFIGURAZIONE NTFY.SH (NOTIFICHE PUSH REALI A SCHERMO SPENTO)  -->
+    <!-- ===================================================================== -->
+    <div id="ntfy-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-end sm:items-center justify-center">
+      <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 safe-bottom animate-slide-up max-h-[92vh] overflow-y-auto">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div class="flex items-center gap-2">
+            <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center">
+              <i data-lucide="radio" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">Notifiche Push (ntfy.sh)</h2>
+              <p class="text-[11px] text-slate-500">Arrivano nella tendina anche ad app chiusa</p>
+            </div>
+          </div>
+          <button type="button" onclick="closeNtfyModal()"
+            class="w-9 h-9 rounded-xl bg-slate-100 text-slate-500 hover:text-slate-800 flex items-center justify-center">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <div class="mt-4 space-y-4">
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600 space-y-1.5 leading-relaxed">
+            <p class="font-bold text-slate-800">Come collegarlo in 3 passaggi:</p>
+            <p>1. Installa l'app gratuita <strong>ntfy</strong> sul telefono (Play Store / App Store).</p>
+            <p>2. Apri <strong>ntfy</strong>, premi <strong>+</strong> e iscriviti a un tuo canale segreto (es. <code class="bg-white px-1.5 py-0.5 rounded border text-indigo-600 font-bold">giovizalf07-fatto-8492</code>).</p>
+            <p>3. Scrivi lo stesso identico nome qui sotto e salva.</p>
+          </div>
+
+          <div>
+            <label for="ntfy-topic-input" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+              Nome del tuo canale ntfy.sh
+            </label>
+            <input type="text" id="ntfy-topic-input" placeholder="es. giovizalf07-fatto-8492"
+              class="w-full px-4 py-3.5 rounded-2xl bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-200 outline-none text-sm font-bold text-slate-900" />
+            <p class="text-[11px] text-slate-400 mt-1">Usa solo lettere, numeri e trattini (senza spazi).</p>
+          </div>
+
+          <div class="flex gap-2">
+            <button type="button" onclick="testNtfyPush()"
+              class="flex-1 py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="send" class="w-4 h-4 text-indigo-600"></i>
+              <span>Invia Test ora</span>
+            </button>
+
+            <button type="button" onclick="saveNtfyTopic()"
+              class="flex-1 py-3 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-extrabold text-xs shadow-md shadow-indigo-200 transition">
+              Salva Canale
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL ALLARME ATTIVO IN-APP -->
     <div id="alarm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 animate-fade-in">
       <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border-2 border-rose-500 overflow-hidden animate-slide-up">
         <div id="alarm-modal-header" class="bg-rose-600 text-white px-5 py-4 flex items-center justify-between">
@@ -249,7 +307,7 @@
           </p>
 
           <p class="mt-3 text-xs text-slate-500 bg-slate-100 p-3 rounded-xl leading-relaxed">
-            <strong class="text-slate-700">Attenzione:</strong> Questo promemoria continuerà a mandarti notifiche nella tendina finché non confermi di averlo completato.
+            <strong class="text-slate-700">Attenzione:</strong> Appena segni come completato, tutti i prossimi solleciti programmati su ntfy verranno annullati automaticamente.
           </p>
 
           <div id="alarm-queue-info" class="hidden mt-3 text-xs font-bold text-rose-600 flex items-center gap-1.5">
@@ -267,7 +325,7 @@
             <button type="button" onclick="snoozeActiveAlarmTask()"
               class="w-full py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-700 font-bold text-sm flex items-center justify-center gap-2 transition">
               <i data-lucide="alarm-clock-plus" class="w-4 h-4 text-slate-600"></i>
-              <span id="btn-snooze-label">Posticipa di 5 min (continuerà a notificare)</span>
+              <span id="btn-snooze-label">Chiudi avviso (continuerà a notificare)</span>
             </button>
           </div>
         </div>
@@ -292,7 +350,7 @@
             <label for="task-title" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
               Cosa devi fare? *
             </label>
-            <textarea id="task-title" rows="2" required placeholder="Es. Chiamare il commercialista, prendere le medicine..."
+            <textarea id="task-title" rows="2" required placeholder="Es. Vai a ripassare Chimica 2..."
               class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-200 outline-none text-base font-medium text-slate-900 transition resize-none"></textarea>
           </div>
 
@@ -327,12 +385,12 @@
             </label>
             <select id="task-repeat"
               class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white outline-none text-sm font-bold text-slate-800">
-              <option value="1">Ogni 1 minuto (Massima insistenza)</option>
-              <option value="2">Ogni 2 minuti</option>
-              <option value="5" selected>Ogni 5 minuti (Consigliato)</option>
-              <option value="10">Ogni 10 minuti</option>
-              <option value="15">Ogni 15 minuti</option>
-              <option value="30">Ogni 30 minuti</option>
+              <option value="1">Ogni 1 minuto (12 solleciti consecutivi)</option>
+              <option value="2">Ogni 2 minuti (12 solleciti consecutivi)</option>
+              <option value="5" selected>Ogni 5 minuti (Consigliato - per 1 ora)</option>
+              <option value="10">Ogni 10 minuti (per 2 ore)</option>
+              <option value="15">Ogni 15 minuti (per 3 ore)</option>
+              <option value="30">Ogni 30 minuti (per 6 ore)</option>
             </select>
           </div>
 
@@ -367,9 +425,9 @@
               class="w-1/3 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
               Annulla
             </button>
-            <button type="submit"
+            <button type="submit" id="btn-save-task"
               class="w-2/3 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white font-extrabold text-sm shadow-lg shadow-indigo-200 transition">
-              Salva Promemoria
+              Salva e Programma
             </button>
           </div>
         </form>
@@ -382,9 +440,9 @@
         <div class="flex items-center justify-between pb-3 border-b border-slate-100">
           <div class="flex items-center gap-2">
             <div class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center">
-              <i data-lucide="smartphone" class="w-4 h-4"></i>
+              <i data-lucide="bell-ring" class="w-4 h-4"></i>
             </div>
-            <h2 class="text-base font-extrabold text-slate-900">Notifiche nella tendina su Android</h2>
+            <h2 class="text-base font-extrabold text-slate-900">Come funzionano i solleciti push</h2>
           </div>
           <button type="button" onclick="closeInfoModal()"
             class="w-9 h-9 rounded-xl bg-slate-100 text-slate-500 hover:text-slate-800 flex items-center justify-center">
@@ -392,32 +450,25 @@
           </button>
         </div>
 
-        <div class="mt-4 space-y-4 text-xs text-slate-600 leading-relaxed">
+        <div class="mt-4 space-y-3.5 text-xs text-slate-600 leading-relaxed">
           <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-100">
-            <h3 class="font-extrabold text-indigo-950 text-sm mb-1 flex items-center gap-1.5">
-              <i data-lucide="bell-ring" class="w-4 h-4 text-indigo-600"></i>
-              Notifiche di sistema ripetute
-            </h3>
+            <h3 class="font-extrabold text-indigo-950 text-sm mb-1">1. Prenotazione automatica sul server ntfy</h3>
             <p class="text-indigo-900/80">
-              All'ora impostata riceverai una notifica nella <strong>tendina di Android</strong> con suono, vibrazione e il tasto rapido <strong>"✅ Task fatta"</strong>. Finché non la completi, continuerà a mandartene una nuova ad ogni intervallo scelto.
+              Quando crei un appunto (es. <em>"Ripassare Chimica 2"</em> alle 16:00 ogni 5 minuti), l'app prenota automaticamente <strong>12 notifiche future</strong> (16:00, 16:05, 16:10...) sui server di <strong>ntfy.sh</strong>.
             </p>
           </div>
 
-          <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200">
-            <h3 class="font-extrabold text-amber-900 text-sm mb-1 flex items-center gap-1.5">
-              <i data-lucide="battery-charging" class="w-4 h-4 text-amber-600"></i>
-              Impostazione fondamentale su Android
-            </h3>
-            <p class="text-amber-900/90">
-              1. Tieni lunga la pressione sull'icona dell'app <strong>Fatto!</strong> > <strong>Informazioni app</strong> > <strong>Batteria</strong> > seleziona <strong>"Senza restrizioni"</strong>.<br/>
-              2. Non chiudere l'app con lo swipe dal multitasking: lasciala aperta in background mentre usi altre app.
+          <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200">
+            <h3 class="font-extrabold text-emerald-950 text-sm mb-1">2. Arrivano nella tendina a schermo spento</h3>
+            <p class="text-emerald-900/90">
+              Anche se chiudi l'app <strong>Fatto!</strong> e blocchi il telefono, le notifiche arriveranno nella tendina tramite l'app <strong>ntfy</strong>. Toccando la notifica si aprirà <strong>Fatto!</strong> e, appena spunti il task come completato, tutti i solleciti successivi vengono cancellati all'istante!
             </p>
           </div>
         </div>
 
         <button type="button" onclick="closeInfoModal()"
           class="mt-5 w-full py-3.5 rounded-2xl bg-indigo-600 text-white font-extrabold text-sm shadow-md">
-          Ho capito!
+          Perfetto!
         </button>
       </div>
     </div>
@@ -443,12 +494,15 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'fatto_nagging_tasks_v1';
-    const SETTINGS_KEY = 'fatto_nagging_settings_v1';
+    const STORAGE_KEY = 'fatto_nagging_tasks_v2';
+    const SETTINGS_KEY = 'fatto_nagging_settings_v2';
+    const NTFY_SERVER = 'https://ntfy.sh';
+    const MAX_SCHEDULED_NAGS = 12; // Prenota 12 solleciti consecutivi su ntfy.sh
 
     let tasks = [];
     let settings = {
       soundEnabled: true,
+      ntfyTopic: ''
     };
 
     let selectedDate = getTodayStr();
@@ -483,8 +537,6 @@
         const savedTasks = localStorage.getItem(STORAGE_KEY);
         if (savedTasks !== null) {
           tasks = JSON.parse(savedTasks);
-        } else {
-          createDemoData();
         }
       } catch (err) {
         console.error('Errore nel caricamento da localStorage:', err);
@@ -501,46 +553,172 @@
       }
     }
 
-    function createDemoData() {
-      const now = new Date();
-      const today = getTodayStr();
+    /* ==================== INTEGRAZIONE NTFY.SH (WEB PUSH REALE) ==================== */
+    function updateNtfyUI() {
+      const banner = document.getElementById('ntfy-banner');
+      const btn = document.getElementById('btn-ntfy-config');
+      const icon = document.getElementById('icon-ntfy');
+      const label = document.getElementById('label-ntfy-status');
 
-      const futureTime = new Date(now.getTime() + 15 * 60 * 1000);
-      const futHH = String(futureTime.getHours()).padStart(2, '0');
-      const futMM = String(futureTime.getMinutes()).padStart(2, '0');
+      if (settings.ntfyTopic && settings.ntfyTopic.trim().length > 0) {
+        banner.classList.add('hidden');
+        btn.className = 'h-10 px-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 active:scale-95 transition flex items-center gap-1.5 text-xs font-extrabold text-emerald-700';
+        icon.className = 'w-4 h-4 text-emerald-600';
+        label.textContent = 'Push OK';
+      } else {
+        banner.classList.remove('hidden');
+        btn.className = 'h-10 px-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 active:scale-95 transition flex items-center gap-1.5 text-xs font-extrabold text-amber-700';
+        icon.className = 'w-4 h-4 text-amber-600';
+        label.textContent = 'Attiva Push';
+      }
+      lucide.createIcons();
+    }
 
-      tasks = [
-        {
-          id: 'demo-1',
-          title: 'Esempio: Bere un bicchiere d\'acqua',
-          date: today,
-          time: `${futHH}:${futMM}`,
-          repeatMinutes: 1,
-          priority: 'high',
-          completed: false,
-          nagCount: 0,
-          lastNotifiedAt: null,
-          snoozedUntil: null,
-          createdAt: now.getTime()
-        }
-      ];
+    function openNtfyModal() {
+      document.getElementById('ntfy-topic-input').value = settings.ntfyTopic || '';
+      document.getElementById('ntfy-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeNtfyModal() {
+      document.getElementById('ntfy-modal').classList.add('hidden');
+    }
+
+    function sanitizeTopic(raw) {
+      return raw.trim().replace(/[^a-zA-Z0-9_-]/g, '');
+    }
+
+    function saveNtfyTopic() {
+      const raw = document.getElementById('ntfy-topic-input').value;
+      const clean = sanitizeTopic(raw);
+      if (!clean) {
+        showToast('Inserisci un nome valido per il canale (es. giovizalf07-fatto-8492).', 'warning');
+        return;
+      }
+      settings.ntfyTopic = clean;
       saveState();
+      updateNtfyUI();
+      closeNtfyModal();
+      showToast(`Canale "${clean}" salvato!`, 'success');
     }
 
-    function resetDemoTasks() {
-      openConfirmModal(
-        'Ripristina esempi demo',
-        'Vuoi aggiungere nuovamente un appunto dimostrativo?',
-        () => {
-          createDemoData();
-          selectedDate = getTodayStr();
-          renderAll();
-          showToast('Esempio ripristinato!', 'info');
+    async function testNtfyPush() {
+      const raw = document.getElementById('ntfy-topic-input').value;
+      const clean = sanitizeTopic(raw);
+      if (!clean) {
+        showToast('Scrivi prima il nome del tuo canale ntfy!', 'warning');
+        return;
+      }
+      settings.ntfyTopic = clean;
+      saveState();
+      updateNtfyUI();
+
+      try {
+        const appUrl = window.location.href.split('?')[0];
+        const res = await fetch(`${NTFY_SERVER}/${encodeURIComponent(clean)}`, {
+          method: 'POST',
+          headers: {
+            'Title': 'Test Fatto! - Collegamento riuscito',
+            'Priority': 'high',
+            'Tags': 'white_check_mark,bell',
+            'Click': appUrl
+          },
+          body: 'Perfetto! Ora riceverai qui i promemoria anche ad app chiusa e schermo spento.'
+        });
+        if (res.ok) {
+          showToast('Notifica inviata! Controlla la tendina del telefono.', 'success');
+        } else {
+          showToast('Errore invio a ntfy.sh. Controlla la connessione.', 'warning');
         }
-      );
+      } catch (e) {
+        showToast('Errore di rete durante il test ntfy.', 'warning');
+      }
     }
 
-    /* ==================== MOTORE AUDIO ==================== */
+    /**
+     * Prenota su ntfy.sh fino a MAX_SCHEDULED_NAGS solleciti futuri per il task
+     * Restituisce l'array degli ID messaggio generati da ntfy per poterli cancellare al completamento
+     */
+    async function scheduleNtfySeries(task) {
+      if (!settings.ntfyTopic) return [];
+
+      const topic = settings.ntfyTopic;
+      const startMs = getTaskScheduledTimestamp(task);
+      const intervalMs = (task.repeatMinutes || 5) * 60 * 1000;
+      const nowMs = Date.now();
+      const appUrl = `${window.location.origin}${window.location.pathname}?openTask=${encodeURIComponent(task.id)}`;
+
+      const priorityMap = {
+        normal: 'default',
+        high: 'high',
+        critical: 'urgent'
+      };
+      const ntfyPriority = priorityMap[task.priority] || 'high';
+      const ntfyTags = task.priority === 'critical' ? 'rotating_light,alarm_clock' : 'bell,memo';
+
+      const scheduledIds = [];
+
+      for (let i = 0; i < MAX_SCHEDULED_NAGS; i++) {
+        let targetMs = startMs + i * intervalMs;
+        // Se il primo sollecito è già passato di pochi secondi, invialo subito (senza header At)
+        const isImmediate = targetMs <= nowMs + 5000;
+
+        const headers = {
+          'Title': `Sollecito #${i + 1}: ${task.time}`,
+          'Priority': ntfyPriority,
+          'Tags': ntfyTags,
+          'Click': appUrl,
+          'Actions': `view, Apri e segna Fatto, ${appUrl}, clear=true`
+        };
+
+        if (!isImmediate) {
+          // Timestamp Unix in secondi richiesto dall'header "At" di ntfy.sh
+          headers['At'] = String(Math.floor(targetMs / 1000));
+        }
+
+        try {
+          const response = await fetch(`${NTFY_SERVER}/${encodeURIComponent(topic)}`, {
+            method: 'POST',
+            headers: headers,
+            body: `${task.title} — Tocca per aprire l'app e spuntare come completato!`
+          });
+
+          if (response.ok) {
+            const data = await response.json();
+            if (data && data.id) {
+              scheduledIds.push(data.id);
+            }
+          }
+        } catch (err) {
+          console.warn('Errore prenotazione sollecito ntfy:', err);
+        }
+      }
+
+      return scheduledIds;
+    }
+
+    /**
+     * Cancella da ntfy.sh tutti i solleciti futuri ancora in coda quando l'utente completa o elimina il task
+     */
+    async function cancelNtfySeries(task) {
+      if (!settings.ntfyTopic || !Array.isArray(task.ntfyMessageIds) || task.ntfyMessageIds.length === 0) {
+        return;
+      }
+      const topic = settings.ntfyTopic;
+
+      for (const msgId of task.ntfyMessageIds) {
+        try {
+          await fetch(`${NTFY_SERVER}/${encodeURIComponent(topic)}/${encodeURIComponent(msgId)}`, {
+            method: 'DELETE'
+          });
+        } catch (e) {
+          // Ignora se un messaggio era già stato consegnato
+        }
+      }
+      task.ntfyMessageIds = [];
+    }
+
+    /* ==================== MOTORE AUDIO IN-APP ==================== */
     function initAudioContext() {
       if (!audioCtx) {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -555,7 +733,6 @@
 
     function playAlarmSound(priority = 'normal') {
       if (!settings.soundEnabled) return;
-
       try {
         initAudioContext();
         if (!audioCtx) return;
@@ -568,7 +745,6 @@
         notes.forEach((freq, idx) => {
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
-
           osc.type = priority === 'critical' ? 'triangle' : 'sine';
           osc.frequency.setValueAtTime(freq, now + idx * 0.13);
 
@@ -578,7 +754,6 @@
 
           osc.connect(gain);
           gain.connect(audioCtx.destination);
-
           osc.start(now + idx * 0.13);
           osc.stop(now + idx * 0.13 + 0.38);
         });
@@ -586,9 +761,7 @@
         if ('vibrate' in navigator) {
           navigator.vibrate(priority === 'critical' ? [250, 100, 250, 100, 400] : [200, 100, 200]);
         }
-      } catch (e) {
-        console.warn('Audio non riproducibile:', e);
-      }
+      } catch (e) {}
     }
 
     function toggleSound() {
@@ -596,12 +769,7 @@
       settings.soundEnabled = !settings.soundEnabled;
       saveState();
       updateSoundIcon();
-      if (settings.soundEnabled) {
-        playAlarmSound('normal');
-        showToast('Suono attivato', 'success');
-      } else {
-        showToast('Suono disattivato (solo notifica tendina)', 'info');
-      }
+      showToast(settings.soundEnabled ? 'Suono in-app attivato' : 'Suono in-app disattivato', 'info');
     }
 
     function updateSoundIcon() {
@@ -612,110 +780,7 @@
       lucide.createIcons();
     }
 
-    function testNotificationSound() {
-      initAudioContext();
-      playAlarmSound('high');
-      sendBrowserNotification(
-        '🔔 Test Notifica nella Tendina — Fatto!',
-        'Così appariranno i solleciti nella tendina del tuo telefono finché non li completi.',
-        'test-notif',
-        null
-      );
-      showToast('Notifica inviata nella tendina!', 'info');
-    }
-
-    /* ==================== NOTIFICHE NELLA TENDINA (SERVICE WORKER) ==================== */
-    function checkNotificationPermissionUI() {
-      const banner = document.getElementById('permission-banner');
-      const desc = document.getElementById('permission-desc');
-      const btn = document.getElementById('btn-request-perm');
-
-      if (!('Notification' in window)) {
-        banner.classList.remove('hidden');
-        desc.textContent = 'Browser non compatibile con le notifiche nella tendina.';
-        btn.classList.add('hidden');
-        return;
-      }
-
-      if (Notification.permission === 'granted') {
-        banner.classList.add('hidden');
-      } else if (Notification.permission === 'denied') {
-        banner.classList.remove('hidden');
-        desc.textContent = 'Permesso notifiche bloccato. Sbloccalo dalle impostazioni del sito in Chrome.';
-        btn.classList.add('hidden');
-      } else {
-        banner.classList.remove('hidden');
-        btn.classList.remove('hidden');
-      }
-    }
-
-    async function requestNotificationPermission() {
-      initAudioContext();
-      if (!('Notification' in window)) return;
-
-      try {
-        const permission = await Notification.requestPermission();
-        checkNotificationPermissionUI();
-        if (permission === 'granted') {
-          playAlarmSound('normal');
-          sendBrowserNotification(
-            '✅ Notifiche nella tendina attive!',
-            'Riceverai un avviso qui nella tendina finché non completi i tuoi task.',
-            'welcome-notif',
-            null
-          );
-          showToast('Notifiche nella tendina attivate!', 'success');
-        } else {
-          showToast('Permesso notifiche non concesso.', 'warning');
-        }
-      } catch (err) {
-        console.error('Errore permesso notifiche:', err);
-      }
-    }
-
-    async function sendBrowserNotification(title, body, tag = 'fatto-reminder', taskId = null) {
-      if (!('Notification' in window) || Notification.permission !== 'granted') return;
-
-      try {
-        // Su Android Chrome, la notifica nella tendina DEVE passare dal Service Worker
-        if ('serviceWorker' in navigator) {
-          const registration = await navigator.serviceWorker.ready;
-          if (registration && registration.showNotification) {
-            await registration.showNotification(title, {
-              body: body,
-              icon: './icon.svg',
-              badge: './icon.svg',
-              tag: tag,
-              renotify: true,
-              requireInteraction: true,
-              vibrate: [300, 100, 300, 100, 400],
-              data: { taskId: taskId },
-              actions: taskId ? [
-                { action: 'complete', title: '✅ Task fatta' },
-                { action: 'open', title: '📱 Apri app' }
-              ] : []
-            });
-            return;
-          }
-        }
-
-        // Fallback per browser desktop
-        const notif = new Notification(title, {
-          body: body,
-          tag: tag,
-          renotify: true,
-          requireInteraction: true
-        });
-        notif.onclick = () => {
-          window.focus();
-          notif.close();
-        };
-      } catch (e) {
-        console.warn('Errore invio notifica di sistema:', e);
-      }
-    }
-
-    /* ==================== MOTORE SOLLECITI INSISTENTI ==================== */
+    /* ==================== MOTORE CONTROLLO IN-APP ==================== */
     function getTaskScheduledTimestamp(task) {
       const [year, month, day] = task.date.split('-').map(Number);
       const [hour, minute] = task.time.split(':').map(Number);
@@ -724,8 +789,7 @@
 
     function isTaskDueOrAlarming(task, nowMs = Date.now()) {
       if (task.completed) return false;
-      const scheduledMs = getTaskScheduledTimestamp(task);
-      return nowMs >= scheduledMs;
+      return nowMs >= getTaskScheduledTimestamp(task);
     }
 
     function runNaggingEngine() {
@@ -739,28 +803,15 @@
         const scheduledMs = getTaskScheduledTimestamp(task);
         if (now < scheduledMs) return;
 
-        if (task.snoozedUntil && now < task.snoozedUntil) {
-          return;
-        }
-
         const repeatIntervalMs = (task.repeatMinutes || 5) * 60 * 1000;
-        const shouldTriggerNow =
-          !task.lastNotifiedAt || (now - task.lastNotifiedAt >= repeatIntervalMs);
+        const elapsedSinceStart = now - scheduledMs;
+        const expectedCount = Math.floor(elapsedSinceStart / repeatIntervalMs) + 1;
 
-        if (shouldTriggerNow) {
-          task.nagCount = (task.nagCount || 0) + 1;
+        if ((task.nagCount || 0) < expectedCount) {
+          task.nagCount = expectedCount;
           task.lastNotifiedAt = now;
-          task.snoozedUntil = null;
           stateChanged = true;
           newlyTriggeredTask = task;
-
-          const priorityLabel = task.priority === 'critical' ? 'URGENTE' : (task.priority === 'high' ? 'Importante' : 'Promemoria');
-          sendBrowserNotification(
-            `🔔 Sollecito #${task.nagCount} (${priorityLabel})`,
-            `${task.title} — Premi "Task fatta" o apri l'app!`,
-            `task-${task.id}`,
-            task.id
-          );
         }
       });
 
@@ -804,7 +855,6 @@
       document.getElementById('alarm-time-info').textContent = `Previsto alle ${task.time}`;
       document.getElementById('alarm-repeat-info').textContent = `Ripete ogni ${task.repeatMinutes} min`;
       document.getElementById('alarm-task-title').textContent = task.title;
-      document.getElementById('btn-snooze-label').textContent = `Posticipa di ${task.repeatMinutes} min (continuerà a notificare)`;
 
       updateAlarmBadgeAndQueue();
       modal.classList.remove('hidden');
@@ -837,9 +887,9 @@
       }
     }
 
-    function completeActiveAlarmTask() {
+    async function completeActiveAlarmTask() {
       if (!activeAlarmTaskId) return;
-      toggleTaskCompleted(activeAlarmTaskId, true);
+      await toggleTaskCompleted(activeAlarmTaskId, true);
 
       const now = Date.now();
       const nextAlarming = tasks.find(t => isTaskDueOrAlarming(t, now));
@@ -851,24 +901,8 @@
     }
 
     function snoozeActiveAlarmTask() {
-      if (!activeAlarmTaskId) return;
-      const task = tasks.find(t => t.id === activeAlarmTaskId);
-      if (task) {
-        const mins = task.repeatMinutes || 5;
-        task.snoozedUntil = Date.now() + mins * 60 * 1000;
-        task.lastNotifiedAt = Date.now();
-        saveState();
-        renderAll();
-        showToast(`Posticipato di ${mins} min.`, 'warning');
-      }
-
-      const now = Date.now();
-      const nextAlarming = tasks.find(t => isTaskDueOrAlarming(t, now) && (!t.snoozedUntil || now >= t.snoozedUntil) && t.id !== activeAlarmTaskId);
-      if (nextAlarming) {
-        openAlarmModal(nextAlarming.id);
-      } else {
-        closeAlarmModal();
-      }
+      closeAlarmModal();
+      showToast('Avviso chiuso. Continuerai a ricevere notifiche push finché non lo completi!', 'warning');
     }
 
     /* ==================== CRUD APPUNTI ==================== */
@@ -923,9 +957,13 @@
       document.getElementById('task-time').value = `${hh}:${mm}`;
     }
 
-    function saveTask(event) {
+    async function saveTask(event) {
       event.preventDefault();
       initAudioContext();
+
+      const saveBtn = document.getElementById('btn-save-task');
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Programmazione...';
 
       const id = document.getElementById('task-id').value;
       const title = document.getElementById('task-title').value.trim();
@@ -934,11 +972,18 @@
       const repeatMinutes = parseInt(document.getElementById('task-repeat').value, 10) || 5;
       const priority = document.querySelector('input[name="task-priority"]:checked')?.value || 'normal';
 
-      if (!title || !date || !time) return;
+      if (!title || !date || !time) {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Salva e Programma';
+        return;
+      }
 
       if (id) {
         const idx = tasks.findIndex(t => t.id === id);
         if (idx !== -1) {
+          // Cancella vecchi solleciti programmati su ntfy prima di riprogrammare
+          await cancelNtfySeries(tasks[idx]);
+
           tasks[idx] = {
             ...tasks[idx],
             title,
@@ -946,10 +991,13 @@
             time,
             repeatMinutes,
             priority,
-            lastNotifiedAt: null,
-            snoozedUntil: null
+            completed: false,
+            nagCount: 0,
+            lastNotifiedAt: null
           };
-          showToast('Appunto aggiornato!', 'success');
+
+          tasks[idx].ntfyMessageIds = await scheduleNtfySeries(tasks[idx]);
+          showToast('Appunto aggiornato e solleciti riprogrammati!', 'success');
         }
       } else {
         const newTask = {
@@ -962,12 +1010,22 @@
           completed: false,
           nagCount: 0,
           lastNotifiedAt: null,
-          snoozedUntil: null,
+          ntfyMessageIds: [],
           createdAt: Date.now()
         };
+
+        newTask.ntfyMessageIds = await scheduleNtfySeries(newTask);
         tasks.push(newTask);
-        showToast('Promemoria salvato! Riceverai notifiche finché non è fatto.', 'success');
+
+        if (settings.ntfyTopic) {
+          showToast(`Programmati ${newTask.ntfyMessageIds.length} solleciti push nella tendina!`, 'success');
+        } else {
+          showToast('Salvato! Collega il canale Push in alto per riceverlo ad app chiusa.', 'warning');
+        }
       }
+
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'Salva e Programma';
 
       selectedDate = date;
       saveState();
@@ -976,18 +1034,21 @@
       runNaggingEngine();
     }
 
-    function toggleTaskCompleted(taskId, forceComplete = null) {
+    async function toggleTaskCompleted(taskId, forceComplete = null) {
       initAudioContext();
       const task = tasks.find(t => t.id === taskId);
       if (!task) return;
 
       task.completed = forceComplete !== null ? forceComplete : !task.completed;
       if (task.completed) {
-        task.snoozedUntil = null;
-        showToast('Task segnata come completata!', 'success');
+        // Cancella tutti i prossimi solleciti programmati su ntfy.sh!
+        await cancelNtfySeries(task);
+        showToast('Task completata! Solleciti futuri annullati.', 'success');
       } else {
         task.lastNotifiedAt = null;
-        showToast('Task riattivata.', 'info');
+        task.nagCount = 0;
+        task.ntfyMessageIds = await scheduleNtfySeries(task);
+        showToast('Task riattivata e solleciti riprogrammati.', 'info');
       }
 
       saveState();
@@ -997,12 +1058,16 @@
     function deleteTask(taskId) {
       openConfirmModal(
         'Elimina appunto',
-        'Vuoi eliminare definitivamente questo promemoria?',
-        () => {
+        'Vuoi eliminare questo promemoria e annullare le sue notifiche?',
+        async () => {
+          const task = tasks.find(t => t.id === taskId);
+          if (task) {
+            await cancelNtfySeries(task);
+          }
           tasks = tasks.filter(t => t.id !== taskId);
           saveState();
           renderAll();
-          showToast('Appunto eliminato.', 'info');
+          showToast('Appunto e notifiche eliminati.', 'info');
         }
       );
     }
@@ -1157,7 +1222,7 @@
             </div>
             <h3 class="text-sm font-extrabold text-slate-800">Nessun appunto qui</h3>
             <p class="text-xs text-slate-500 mt-1 max-w-[240px]">
-              Tocca <strong>"Nuovo Appunto"</strong> in basso per aggiungere una cosa da fare con notifiche nella tendina.
+              Tocca <strong>"Nuovo Appunto"</strong> in basso per programmare un promemoria push.
             </p>
           </div>
         `;
@@ -1166,7 +1231,7 @@
 
       container.innerHTML = filtered.map(task => {
         const isAlarming = isTaskDueOrAlarming(task, now);
-        const isSnoozed = isAlarming && task.snoozedUntil && now < task.snoozedUntil;
+        const hasPushScheduled = Array.isArray(task.ntfyMessageIds) && task.ntfyMessageIds.length > 0;
 
         const priorityConfig = {
           normal: { label: 'Normale', cls: 'bg-sky-50 text-sky-700 border-sky-200' },
@@ -1226,35 +1291,20 @@
                 </p>
 
                 <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2">
-                  <div class="flex items-center gap-2">
+                  <div class="flex items-center gap-1.5">
                     ${
-                      task.nagCount > 0
-                        ? `<span class="inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-1 rounded-xl ${
-                            task.completed
-                              ? 'bg-slate-100 text-slate-500'
-                              : 'bg-rose-100 text-rose-700'
-                          }">
-                            <i data-lucide="bell-ring" class="w-3 h-3 ${!task.completed && isAlarming ? 'animate-ring' : ''}"></i>
-                            ${task.nagCount} ${task.nagCount === 1 ? 'sollecito inviato' : 'solleciti inviati'}
+                      !task.completed && hasPushScheduled
+                        ? `<span class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <i data-lucide="radio" class="w-3 h-3"></i>
+                            Push programmati
                           </span>`
-                        : `<span class="text-[11px] font-medium text-slate-400">In attesa dell'orario</span>`
-                    }
-                    ${
-                      isSnoozed
-                        ? `<span class="text-[11px] font-bold text-amber-600">• Posticipato</span>`
-                        : ''
+                        : !task.completed
+                          ? `<span class="text-[11px] font-medium text-slate-400">Solo in-app</span>`
+                          : `<span class="text-[11px] font-semibold text-emerald-600">Completato</span>`
                     }
                   </div>
 
                   <div class="flex items-center gap-1">
-                    ${
-                      !task.completed && isAlarming
-                        ? `<button type="button" onclick="openAlarmModal('${task.id}')"
-                            class="px-2.5 py-1.5 rounded-xl bg-rose-600 text-white text-[11px] font-extrabold shadow-xs active:scale-95">
-                            Apri Allarme
-                          </button>`
-                        : ''
-                    }
                     <button type="button" onclick="openTaskModal('${task.id}')" title="Modifica"
                       class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center active:scale-95">
                       <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
@@ -1306,7 +1356,7 @@
         toast.style.opacity = '0';
         toast.style.transition = 'opacity 0.25s ease';
         setTimeout(() => toast.remove(), 260);
-      }, 3200);
+      }, 3400);
     }
 
     function openInfoModal() {
@@ -1344,22 +1394,27 @@
       document.getElementById('live-clock').textContent = `${dateStr} • ${timeStr}`;
     }
 
-    /* ==================== INIZIALIZZAZIONE & SERVICE WORKER ==================== */
+    /* ==================== INIZIALIZZAZIONE ==================== */
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
+      updateNtfyUI();
       updateSoundIcon();
-      checkNotificationPermissionUI();
       updateLiveClock();
       renderAll();
 
-      // Controlla se aperta dal pulsante "✅ Task fatta" della notifica nella tendina
+      // Se l'utente ha toccato una notifica push dalla tendina, apri subito l'allarme del task
       const params = new URLSearchParams(window.location.search);
-      const completeId = params.get('completeTask');
-      if (completeId) {
-        setTimeout(() => {
-          toggleTaskCompleted(completeId, true);
-          window.history.replaceState({}, document.title, window.location.pathname);
-        }, 300);
+      const openTaskId = params.get('openTask');
+      if (openTaskId) {
+        const target = tasks.find(t => t.id === openTaskId);
+        if (target) {
+          selectedDate = target.date;
+          renderAll();
+          if (!target.completed) {
+            setTimeout(() => openAlarmModal(target.id), 250);
+          }
+        }
+        window.history.replaceState({}, document.title, window.location.pathname);
       }
 
       setInterval(updateLiveClock, 1000);
@@ -1370,29 +1425,11 @@
       document.body.addEventListener('click', initAudioContext, { once: true });
     });
 
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
-        runNaggingEngine();
-      }
-    });
-
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js')
-          .then((reg) => {
-            reg.update();
-            console.log('Service Worker v3 registrato');
-          })
+          .then((reg) => reg.update())
           .catch((err) => console.error('Errore SW:', err));
-      });
-
-      navigator.serviceWorker.addEventListener('message', (event) => {
-        if (event.data && event.data.type === 'COMPLETE_TASK' && event.data.taskId) {
-          toggleTaskCompleted(event.data.taskId, true);
-          if (activeAlarmTaskId === event.data.taskId) {
-            closeAlarmModal();
-          }
-        }
       });
     }
   </script>
