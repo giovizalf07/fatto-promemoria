@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="it" class="antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Fatto! — Appunti & Promemoria Insistenti</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          animation: {
+            'pulse-fast': 'pulse 1.2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'ring': 'ring 1.5s ease-in-out infinite',
+            'slide-up': 'slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1)',
+            'fade-in': 'fadeIn 0.2s ease-out',
+          },
+          keyframes: {
+            ring: {
+              '0%, 100%': { transform: 'rotate(0deg)' },
+              '10%, 30%, 50%': { transform: 'rotate(-14deg)' },
+              '20%, 40%, 60%': { transform: 'rotate(14deg)' },
+              '70%': { transform: 'rotate(0deg)' },
+            },
+            slideUp: {
+              '0%': { transform: 'translateY(100%)', opacity: '0.5' },
+              '100%': { transform: 'translateY(0)', opacity: '1' },
+            },
+            fadeIn: {
+              '0%': { opacity: '0' },
+              '100%': { opacity: '1' },
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Ottimizzazioni touch e scrollbar per esperienza app nativa */
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      overscroll-behavior-y: contain;
+      background-color: #f8fafc;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .safe-bottom {
+      padding-bottom: env(safe-area-inset-bottom, 16px);
+    }
+    .safe-top {
+      padding-top: env(safe-area-inset-top, 12px);
+    }
+  </style>
+</head>
+<body class="text-slate-800 bg-slate-100 flex justify-center min-h-screen select-none">
+
+  <!-- Contenitore principale mobile-first (centrato su desktop, full-screen su smartphone) -->
+  <div id="app-shell" class="w-full max-w-md bg-slate-50 min-h-screen flex flex-col relative shadow-2xl border-x border-slate-200/70 overflow-x-hidden">
+
+    <!-- HEADER COMPATTO -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 py-3 safe-top">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-200">
+            <i data-lucide="bell-ring" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <h1 class="text-lg font-extrabold tracking-tight text-slate-900 leading-none">Fatto!</h1>
+              <span id="active-alarm-badge" class="hidden px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-rose-600 text-white rounded-full animate-pulse">
+                Allarme
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 font-medium mt-0.5" id="live-clock">Caricamento...</p>
+          </div>
+        </div>
+
+        <!-- Controlli rapidi audio, notifiche e info -->
+        <div class="flex items-center gap-1.5">
+          <!-- Toggle Audio WebAudio -->
+          <button id="btn-toggle-sound" type="button" onclick="toggleSound()" title="Attiva/Disattiva Suono"
+            class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 transition flex items-center justify-center text-slate-700">
+            <i id="icon-sound" data-lucide="volume-2" class="w-5 h-5 text-indigo-600"></i>
+          </button>
+
+          <!-- Test Suono / Notifica rapida -->
+          <button type="button" onclick="testNotificationSound()" title="Prova suono e notifica"
+            class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 transition flex items-center justify-center text-slate-700">
+            <i data-lucide="play" class="w-4 h-4 text-slate-600"></i>
+          </button>
+
+          <!-- Guida Installazione & Info -->
+          <button type="button" onclick="openInfoModal()" title="Guida e Info PWA"
+            class="w-10 h-10 rounded-xl bg-indigo-50 hover:bg-indigo-100 active:scale-95 transition flex items-center justify-center text-indigo-600">
+            <i data-lucide="help-circle" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- BANNER PERMESSI NOTIFICHE BROWSER -->
+      <div id="permission-banner" class="hidden mt-3 p-3 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-2.5">
+        <div class="flex items-start gap-2.5">
+          <i data-lucide="bell-off" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+          <div class="text-xs text-amber-900 leading-snug">
+            <span class="font-bold block">Notifiche di sistema disattivate</span>
+            <span id="permission-desc">Attivale per ricevere avvisi anche mentre usi altre app.</span>
+          </div>
+        </div>
+        <button id="btn-request-perm" type="button" onclick="requestNotificationPermission()"
+          class="shrink-0 px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-95 text-white text-xs font-bold shadow-sm transition">
+          Attiva
+        </button>
+      </div>
+    </header>
+
+    <!-- SELETTORE DATA (Oggi, Domani, Calendario) -->
+    <section class="bg-white border-b border-slate-200/70 px-4 py-3">
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <button type="button" id="date-btn-today" onclick="selectQuickDate('today')"
+          class="date-pill px-4 py-2 rounded-xl text-xs font-bold transition shrink-0">
+          Oggi
+        </button>
+        <button type="button" id="date-btn-tomorrow" onclick="selectQuickDate('tomorrow')"
+          class="date-pill px-4 py-2 rounded-xl text-xs font-bold transition shrink-0">
+          Domani
+        </button>
+        <div class="relative flex items-center shrink-0">
+          <label for="date-picker-input" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer transition">
+            <i data-lucide="calendar" class="w-4 h-4 text-indigo-600"></i>
+            <span id="custom-date-label">Data</span>
+          </label>
+          <input type="date" id="date-picker-input" onchange="selectCustomDate(this.value)"
+            class="absolute inset-0 opacity-0 w-full h-full cursor-pointer" />
+        </div>
+      </div>
+
+      <!-- Riepilogo progresso giornaliero -->
+      <div class="mt-3 flex items-center justify-between text-xs">
+        <span id="selected-date-readable" class="font-semibold text-slate-600 capitalize">Oggi</span>
+        <span id="daily-progress-text" class="font-bold text-indigo-600">0/0 completati</span>
+      </div>
+      <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-1.5">
+        <div id="daily-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+    </section>
+
+    <!-- FILTRI PER STATO -->
+    <nav class="px-4 pt-3 pb-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+      <button type="button" onclick="setFilter('all')" data-filter="all"
+        class="filter-btn px-3.5 py-2 rounded-xl text-xs font-bold transition shrink-0">
+        Tutti (<span id="count-all">0</span>)
+      </button>
+      <button type="button" onclick="setFilter('alarm')" data-filter="alarm"
+        class="filter-btn px-3.5 py-2 rounded-xl text-xs font-bold transition shrink-0 flex items-center gap-1">
+        <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+        In allarme (<span id="count-alarm">0</span>)
+      </button>
+      <button type="button" onclick="setFilter('pending')" data-filter="pending"
+        class="filter-btn px-3.5 py-2 rounded-xl text-xs font-bold transition shrink-0">
+        Da fare (<span id="count-pending">0</span>)
+      </button>
+      <button type="button" onclick="setFilter('completed')" data-filter="completed"
+        class="filter-btn px-3.5 py-2 rounded-xl text-xs font-bold transition shrink-0">
+        Fatti (<span id="count-completed">0</span>)
+      </button>
+    </nav>
+
+    <!-- LISTA APPUNTI / TASK GIORNALIERI -->
+    <main id="tasks-container" class="flex-1 px-4 py-3 space-y-3 pb-32 overflow-y-auto">
+      <!-- Popolato dinamicamente via JS -->
+    </main>
+
+    <!-- TOAST FEEDBACK (Sostituisce alert()) -->
+    <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-sm pointer-events-none flex flex-col gap-2"></div>
+
+    <!-- BOTTOM NAVIGATION + FAB NUOVO APPUNTO -->
+    <footer class="fixed bottom-0 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 py-2.5 safe-bottom z-30 flex items-center justify-between gap-3">
+      <button type="button" onclick="resetDemoTasks()"
+        class="flex flex-col items-center justify-center px-3 py-1.5 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 active:scale-95 transition">
+        <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+        <span class="text-[10px] font-semibold mt-0.5">Demo</span>
+      </button>
+
+      <!-- Pulsante Principale Grande per il Pollice -->
+      <button type="button" onclick="openTaskModal()"
+        class="flex-1 py-3.5 px-5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white font-bold text-sm shadow-lg shadow-indigo-200 flex items-center justify-center gap-2 transition">
+        <i data-lucide="plus-circle" class="w-5 h-5"></i>
+        <span>Nuovo Appunto</span>
+      </button>
+
+      <button type="button" onclick="clearCompletedTasks()"
+        class="flex flex-col items-center justify-center px-3 py-1.5 rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 active:scale-95 transition">
+        <i data-lucide="trash-2" class="w-5 h-5"></i>
+        <span class="text-[10px] font-semibold mt-0.5">Pulisci</span>
+      </button>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL ALLARME ATTIVO ("NAGGING REMINDER" AD ALTA VISIBILITÀ)           -->
+    <!-- ===================================================================== -->
+    <div id="alarm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 animate-fade-in">
+      <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border-2 border-rose-500 overflow-hidden animate-slide-up">
+        <!-- Intestazione Allarme Pulsante -->
+        <div id="alarm-modal-header" class="bg-rose-600 text-white px-5 py-4 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-white/20 flex items-center justify-center animate-ring">
+              <i data-lucide="bell-ring" class="w-6 h-6 text-white"></i>
+            </div>
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-md">
+                Promemoria Attivo
+              </span>
+              <h2 class="text-base font-extrabold mt-0.5" id="alarm-nag-counter">Sollecito #1</h2>
+            </div>
+          </div>
+          <span id="alarm-priority-badge" class="px-2.5 py-1 rounded-xl text-xs font-extrabold bg-white text-rose-600">
+            ALTA
+          </span>
+        </div>
+
+        <!-- Corpo Appunto Scaduto -->
+        <div class="p-5">
+          <div class="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-1.5">
+            <i data-lucide="clock" class="w-4 h-4 text-rose-500"></i>
+            <span id="alarm-time-info">Previsto alle 14:30</span>
+            <span>•</span>
+            <span id="alarm-repeat-info">Ripete ogni 5 min</span>
+          </div>
+
+          <p id="alarm-task-title" class="text-xl font-extrabold text-slate-900 leading-snug break-words">
+            Titolo dell'appunto da completare
+          </p>
+
+          <p class="mt-3 text-xs text-slate-500 bg-slate-100 p-3 rounded-xl leading-relaxed">
+            <strong class="text-slate-700">Attenzione:</strong> Questo promemoria continuerà a suonare e notificarti finché non confermi di averlo completato.
+          </p>
+
+          <!-- Se ci sono più task in allarme contemporaneamente -->
+          <div id="alarm-queue-info" class="hidden mt-3 text-xs font-bold text-rose-600 flex items-center gap-1.5">
+            <i data-lucide="layers" class="w-4 h-4"></i>
+            <span id="alarm-queue-text">+1 altro promemoria in attesa</span>
+          </div>
+
+          <!-- Pulsanti Azione Pollice -->
+          <div class="mt-5 space-y-2.5">
+            <button type="button" onclick="completeActiveAlarmTask()"
+              class="w-full py-4 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-extrabold text-base shadow-lg shadow-emerald-200 flex items-center justify-center gap-2.5 transition">
+              <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+              <span>Segna come completato / Task fatta</span>
+            </button>
+
+            <button type="button" onclick="snoozeActiveAlarmTask()"
+              class="w-full py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-700 font-bold text-sm flex items-center justify-center gap-2 transition">
+              <i data-lucide="alarm-clock-plus" class="w-4 h-4 text-slate-600"></i>
+              <span id="btn-snooze-label">Posticipa di 5 min (continuerà a suonare)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL CREA / MODIFICA APPUNTO                                         -->
+    <!-- ===================================================================== -->
+    <div id="task-modal" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center">
+      <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 safe-bottom animate-slide-up max-h-[92vh] overflow-y-auto">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <h2 id="modal-form-title" class="text-lg font-extrabold text-slate-900">Nuovo Appunto</h2>
+          <button type="button" onclick="closeTaskModal()"
+            class="w-9 h-9 rounded-xl bg-slate-100 text-slate-500 hover:text-slate-800 flex items-center justify-center">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <form id="task-form" onsubmit="saveTask(event)" class="mt-4 space-y-4">
+          <input type="hidden" id="task-id" />
+
+          <!-- Titolo / Testo Appunto -->
+          <div>
+            <label for="task-title" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+              Cosa devi fare? *
+            </label>
+            <textarea id="task-title" rows="2" required placeholder="Es. Chiamare il commercialista, prendere le medicine..."
+              class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-200 outline-none text-base font-medium text-slate-900 transition resize-none"></textarea>
+          </div>
+
+          <!-- Data e Ora di Inizio -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="task-date" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                Giorno
+              </label>
+              <input type="date" id="task-date" required
+                class="w-full px-3.5 py-3 rounded-2xl bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white outline-none text-sm font-bold text-slate-800" />
+            </div>
+            <div>
+              <label for="task-time" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                Ora promemoria
+              </label>
+              <input type="time" id="task-time" required
+                class="w-full px-3.5 py-3 rounded-2xl bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white outline-none text-sm font-bold text-slate-800" />
+            </div>
+          </div>
+
+          <!-- Pulsanti rapidi orario (+1m, +5m, +15m, +1h) per test veloce -->
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <span class="text-[11px] font-semibold text-slate-400 mr-1 shrink-0">Rapido:</span>
+            <button type="button" onclick="setQuickOffsetMinutes(1)" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold shrink-0 hover:bg-indigo-100">Tra 1 min</button>
+            <button type="button" onclick="setQuickOffsetMinutes(5)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold shrink-0 hover:bg-slate-200">Tra 5 min</button>
+            <button type="button" onclick="setQuickOffsetMinutes(15)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold shrink-0 hover:bg-slate-200">Tra 15 min</button>
+            <button type="button" onclick="setQuickOffsetMinutes(60)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold shrink-0 hover:bg-slate-200">Tra 1 ora</button>
+          </div>
+
+          <!-- Frequenza di ripetizione insistente -->
+          <div>
+            <label for="task-repeat" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+              Insistenza (ripeti finché non è fatto)
+            </label>
+            <select id="task-repeat"
+              class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white outline-none text-sm font-bold text-slate-800">
+              <option value="1">Ogni 1 minuto (Massima insistenza)</option>
+              <option value="2">Ogni 2 minuti</option>
+              <option value="5" selected>Ogni 5 minuti (Consigliato)</option>
+              <option value="10">Ogni 10 minuti</option>
+              <option value="15">Ogni 15 minuti</option>
+              <option value="30">Ogni 30 minuti</option>
+            </select>
+          </div>
+
+          <!-- Livello di Urgenza / Priorità -->
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+              Livello di Urgenza
+            </label>
+            <div class="grid grid-cols-3 gap-2">
+              <label class="cursor-pointer">
+                <input type="radio" name="task-priority" value="normal" class="peer sr-only" checked />
+                <div class="py-2.5 px-2 rounded-2xl border border-slate-200 bg-slate-50 text-center text-xs font-bold text-slate-600 peer-checked:bg-sky-50 peer-checked:border-sky-500 peer-checked:text-sky-700 transition">
+                  Normale
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="task-priority" value="high" class="peer sr-only" />
+                <div class="py-2.5 px-2 rounded-2xl border border-slate-200 bg-slate-50 text-center text-xs font-bold text-slate-600 peer-checked:bg-amber-50 peer-checked:border-amber-500 peer-checked:text-amber-700 transition">
+                  Alta
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="task-priority" value="critical" class="peer sr-only" />
+                <div class="py-2.5 px-2 rounded-2xl border border-slate-200 bg-slate-50 text-center text-xs font-bold text-slate-600 peer-checked:bg-rose-50 peer-checked:border-rose-500 peer-checked:text-rose-700 transition">
+                  Critica
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Pulsante Salva -->
+          <div class="pt-2 flex gap-2.5">
+            <button type="button" onclick="closeTaskModal()"
+              class="w-1/3 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+              Annulla
+            </button>
+            <button type="submit"
+              class="w-2/3 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white font-extrabold text-sm shadow-lg shadow-indigo-200 transition">
+              Salva Promemoria
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL GUIDA RAPIDA / INSTALLAZIONE SU TELEFONO (PWA)                  -->
+    <!-- ===================================================================== -->
+    <div id="info-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center">
+      <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 safe-bottom animate-slide-up max-h-[88vh] overflow-y-auto">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center">
+              <i data-lucide="smartphone" class="w-4 h-4"></i>
+            </div>
+            <h2 class="text-base font-extrabold text-slate-900">Come usarla al meglio su Smartphone</h2>
+          </div>
+          <button type="button" onclick="closeInfoModal()"
+            class="w-9 h-9 rounded-xl bg-slate-100 text-slate-500 hover:text-slate-800 flex items-center justify-center">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <div class="mt-4 space-y-4 text-xs text-slate-600 leading-relaxed">
+          <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-100">
+            <h3 class="font-extrabold text-indigo-950 text-sm mb-1 flex items-center gap-1.5">
+              <i data-lucide="bell-ring" class="w-4 h-4 text-indigo-600"></i>
+              Come funzionano i solleciti insistenti
+            </h3>
+            <p class="text-indigo-900/80">
+              All'ora stabilita parte l'allarme sonoro, la vibrazione e la notifica. Finché non premi <strong>"Segna come completato / Task fatta"</strong>, l'app ti invierà un nuovo sollecito all'intervallo scelto (es. ogni 1 o 5 minuti).
+            </p>
+          </div>
+
+          <div>
+            <h3 class="font-extrabold text-slate-900 text-sm mb-1.5">1. Aggiungi alla schermata Home (App Nativa)</h3>
+            <ul class="space-y-2">
+              <li class="flex items-start gap-2 bg-slate-50 p-2.5 rounded-xl">
+                <span class="font-extrabold text-slate-900 shrink-0">iPhone (Safari):</span>
+                <span>Tocca l'icona <strong>Condividi</strong> in basso e seleziona <strong>"Aggiungi alla schermata Home"</strong>.</span>
+              </li>
+              <li class="flex items-start gap-2 bg-slate-50 p-2.5 rounded-xl">
+                <span class="font-extrabold text-slate-900 shrink-0">Android (Chrome):</span>
+                <span>Tocca i <strong>3 puntini</strong> in alto a destra e seleziona <strong>"Aggiungi a schermata Home"</strong> o <strong>"Installa app"</strong>.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200">
+            <h3 class="font-extrabold text-amber-900 text-sm mb-1 flex items-center gap-1.5">
+              <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600"></i>
+              Importante per i browser mobile
+            </h3>
+            <p class="text-amber-900/90">
+              Per garantire che i timer e gli allarmi sonori suonino puntuali, tieni la scheda aperta (anche in background) ed evita di chiudere completamente il browser dalla lista delle app recenti. Assicurati inoltre che il telefono non sia in modalità <em>Silenzioso / Non disturbare</em>.
+            </p>
+          </div>
+        </div>
+
+        <button type="button" onclick="closeInfoModal()"
+          class="mt-5 w-full py-3.5 rounded-2xl bg-indigo-600 text-white font-extrabold text-sm shadow-md">
+          Ho capito, iniziamo!
+        </button>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL CONFERMA PERSONALIZZATO (Sostituisce confirm())                 -->
+    <!-- ===================================================================== -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="w-full max-w-sm bg-white rounded-3xl shadow-2xl p-5 animate-fade-in">
+        <h3 id="confirm-title" class="text-base font-extrabold text-slate-900">Conferma azione</h3>
+        <p id="confirm-message" class="text-xs text-slate-600 mt-1.5 leading-relaxed">Sei sicuro?</p>
+        <div class="mt-4 flex gap-2.5">
+          <button type="button" onclick="closeConfirmModal()"
+            class="flex-1 py-3 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">
+            Annulla
+          </button>
+          <button type="button" id="confirm-ok-btn"
+            class="flex-1 py-3 rounded-xl bg-rose-600 text-white font-bold text-xs shadow-sm">
+            Conferma
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * STATO DELL'APPLICAZIONE E PERSISTENZA IN LOCALSTORAGE
+     * =========================================================================
+     */
+    const STORAGE_KEY = 'fatto_nagging_tasks_v1';
+    const SETTINGS_KEY = 'fatto_nagging_settings_v1';
+
+    let tasks = [];
+    let settings = {
+      soundEnabled: true,
+    };
+
+    let selectedDate = getTodayStr(); // YYYY-MM-DD
+    let currentFilter = 'all';        // 'all' | 'alarm' | 'pending' | 'completed'
+    let activeAlarmTaskId = null;     // ID del task attualmente mostrato nel modal allarme
+    let audioCtx = null;              // Istanza Web Audio API
+    let confirmCallback = null;
+
+    /**
+     * Restituisce la data odierna in formato YYYY-MM-DD (ora locale)
+     */
+    function getTodayStr() {
+      const now = new Date();
+      return formatDateYYYYMMDD(now);
+    }
+
+    /**
+     * Restituisce la data di domani in formato YYYY-MM-DD
+     */
+    function getTomorrowStr() {
+      const d = new Date();
+      d.setDate(d.getDate() + 1);
+      return formatDateYYYYMMDD(d);
+    }
+
+    function formatDateYYYYMMDD(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    /**
+     * Carica dati e impostazioni da localStorage; se vuoto pre-popola con esempi demo
+     */
+    function loadState() {
+      try {
+        const savedSettings = localStorage.getItem(SETTINGS_KEY);
+        if (savedSettings) {
+          settings = { ...settings, ...JSON.parse(savedSettings) };
+        }
+
+        const savedTasks = localStorage.getItem(STORAGE_KEY);
+        if (savedTasks !== null) {
+          tasks = JSON.parse(savedTasks);
+        } else {
+          // Pre-popola con 2 esempi dimostrativi chiari alla prima apertura
+          createDemoData();
+        }
+      } catch (err) {
+        console.error('Errore nel caricamento da localStorage:', err);
+        tasks = [];
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      } catch (err) {
+        console.error('Errore salvataggio localStorage:', err);
+      }
+    }
+
+    /**
+     * Genera 2 task dimostrativi per mostrare subito come funzionano i solleciti
+     */
+    function createDemoData() {
+      const now = new Date();
+      const today = getTodayStr();
+
+      // Task 1: già scaduto di 1 minuto così l'utente vede subito il comportamento "In allarme"
+      const pastTime = new Date(now.getTime() - 60 * 1000);
+      const pastHH = String(pastTime.getHours()).padStart(2, '0');
+      const pastMM = String(pastTime.getMinutes()).padStart(2, '0');
+
+      // Task 2: programmato tra 15 minuti
+      const futureTime = new Date(now.getTime() + 15 * 60 * 1000);
+      const futHH = String(futureTime.getHours()).padStart(2, '0');
+      const futMM = String(futureTime.getMinutes()).padStart(2, '0');
+
+      tasks = [
+        {
+          id: 'demo-1',
+          title: 'Prendere integratore / bere un bicchiere d\'acqua (Esempio attivo)',
+          date: today,
+          time: `${pastHH}:${pastMM}`,
+          repeatMinutes: 1,
+          priority: 'high',
+          completed: false,
+          nagCount: 1,
+          lastNotifiedAt: now.getTime(),
+          snoozedUntil: null,
+          createdAt: now.getTime() - 120000
+        },
+        {
+          id: 'demo-2',
+          title: 'Inviare documento importante via email',
+          date: today,
+          time: `${futHH}:${futMM}`,
+          repeatMinutes: 5,
+          priority: 'critical',
+          completed: false,
+          nagCount: 0,
+          lastNotifiedAt: null,
+          snoozedUntil: null,
+          createdAt: now.getTime()
+        }
+      ];
+      saveState();
+    }
+
+    function resetDemoTasks() {
+      openConfirmModal(
+        'Ripristina esempi demo',
+        'Vuoi aggiungere nuovamente gli appunti dimostrativi per testare gli allarmi?',
+        () => {
+          createDemoData();
+          selectedDate = getTodayStr();
+          renderAll();
+          showToast('Esempi dimostrativi ripristinati!', 'info');
+        }
+      );
+    }
+
+    /**
+     * =========================================================================
+     * MOTORE AUDIO (WEB AUDIO API - SUONO GRADEVOLE MA EFFICACE)
+     * =========================================================================
+     */
+    function initAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    /**
+     * Riproduce una melodia di sollecito a doppio/triplo tono in base alla priorità
+     */
+    function playAlarmSound(priority = 'normal') {
+      if (!settings.soundEnabled) return;
+
+      try {
+        initAudioContext();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+        // Sequenza di note armoniche (Do5 - Mi5 - Sol5 - Do6)
+        const notes = priority === 'critical'
+          ? [587.33, 783.99, 987.77, 1174.66] // Re-Sol-Si-Re più brillante e urgente
+          : [523.25, 659.25, 783.99];         // Do-Mi-Sol gradevole
+
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+
+          osc.type = priority === 'critical' ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.13);
+
+          gain.gain.setValueAtTime(0.001, now + idx * 0.13);
+          gain.gain.exponentialRampToValueAtTime(0.28, now + idx * 0.13 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.13 + 0.35);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          osc.start(now + idx * 0.13);
+          osc.stop(now + idx * 0.13 + 0.38);
+        });
+
+        // Vibrazione su smartphone se supportata
+        if ('vibrate' in navigator) {
+          navigator.vibrate(priority === 'critical' ? [250, 100, 250, 100, 400] : [200, 100, 200]);
+        }
+      } catch (e) {
+        console.warn('Audio non riproducibile prima dell\'interazione utente:', e);
+      }
+    }
+
+    function toggleSound() {
+      initAudioContext();
+      settings.soundEnabled = !settings.soundEnabled;
+      saveState();
+      updateSoundIcon();
+      if (settings.soundEnabled) {
+        playAlarmSound('normal');
+        showToast('Suono promemoria attivato', 'success');
+      } else {
+        showToast('Suono promemoria disattivato (solo visivo/notifica)', 'info');
+      }
+    }
+
+    function updateSoundIcon() {
+      const iconEl = document.getElementById('icon-sound');
+      if (!iconEl) return;
+      iconEl.setAttribute('data-lucide', settings.soundEnabled ? 'volume-2' : 'volume-x');
+      iconEl.className = settings.soundEnabled ? 'w-5 h-5 text-indigo-600' : 'w-5 h-5 text-slate-400';
+      lucide.createIcons();
+    }
+
+    function testNotificationSound() {
+      initAudioContext();
+      playAlarmSound('high');
+      sendBrowserNotification(
+        'Test Promemoria — Fatto!',
+        'Così suonerà e ti avviserà l\'app finché non completi i tuoi task.',
+        'test-notif'
+      );
+      showToast('Test suono e notifica inviato!', 'info');
+    }
+
+    /**
+     * =========================================================================
+     * GESTIONE NOTIFICHE BROWSER (NOTIFICATION API)
+     * =========================================================================
+     */
+    function checkNotificationPermissionUI() {
+      const banner = document.getElementById('permission-banner');
+      const desc = document.getElementById('permission-desc');
+      const btn = document.getElementById('btn-request-perm');
+
+      if (!('Notification' in window)) {
+        banner.classList.remove('hidden');
+        desc.textContent = 'Il tuo browser non supporta le notifiche esterne: useremo gli allarmi sonori e visivi in-app.';
+        btn.classList.add('hidden');
+        return;
+      }
+
+      if (Notification.permission === 'granted') {
+        banner.classList.add('hidden');
+      } else if (Notification.permission === 'denied') {
+        banner.classList.remove('hidden');
+        desc.textContent = 'Permesso negato nelle impostazioni del browser. Gli allarmi suoneranno comunque dentro l\'app.';
+        btn.classList.add('hidden');
+      } else {
+        banner.classList.remove('hidden');
+        btn.classList.remove('hidden');
+      }
+    }
+
+    async function requestNotificationPermission() {
+      initAudioContext();
+      if (!('Notification' in window)) {
+        showToast('Notifiche di sistema non supportate su questo dispositivo.', 'warning');
+        return;
+      }
+
+      try {
+        const permission = await Notification.requestPermission();
+        checkNotificationPermissionUI();
+        if (permission === 'granted') {
+          playAlarmSound('normal');
+          sendBrowserNotification('Notifiche Attivate!', 'Riceverai solleciti insistenti finché non completi i tuoi appunti.');
+          showToast('Notifiche attivate con successo!', 'success');
+        } else {
+          showToast('Permesso non concesso. Useremo gli allarmi in-app.', 'warning');
+        }
+      } catch (err) {
+        console.error('Errore richiesta permesso notifiche:', err);
+        showToast('Impossibile richiedere permessi in questa finestra.', 'warning');
+      }
+    }
+
+    function sendBrowserNotification(title, body, tag = 'fatto-reminder') {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+
+      try {
+        const notif = new Notification(title, {
+          body: body,
+          tag: tag,
+          renotify: true,
+          requireInteraction: true
+        });
+        notif.onclick = () => {
+          window.focus();
+          notif.close();
+        };
+      } catch (e) {
+        // Su alcuni browser mobile Android Chrome, new Notification() richiede un ServiceWorker;
+        // in tal caso il fallback audio + modal in-app garantisce comunque l'avviso.
+        console.warn('Fallback a notifica in-app:', e);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * MOTORE DI CONTROLLO PERSISTENTE ("NAGGING SCHEDULER")
+     * =========================================================================
+     */
+    function getTaskScheduledTimestamp(task) {
+      const [year, month, day] = task.date.split('-').map(Number);
+      const [hour, minute] = task.time.split(':').map(Number);
+      return new Date(year, month - 1, day, hour, minute, 0, 0).getTime();
+    }
+
+    function isTaskDueOrAlarming(task, nowMs = Date.now()) {
+      if (task.completed) return false;
+      const scheduledMs = getTaskScheduledTimestamp(task);
+      return nowMs >= scheduledMs;
+    }
+
+    /**
+     * Controlla ogni 5 secondi se qualche task è scaduto e deve inviare un nuovo sollecito
+     */
+    function runNaggingEngine() {
+      const now = Date.now();
+      let stateChanged = false;
+      let newlyTriggeredTask = null;
+
+      tasks.forEach(task => {
+        if (task.completed) return;
+
+        const scheduledMs = getTaskScheduledTimestamp(task);
+        if (now < scheduledMs) return; // Non ancora scaduto
+
+        // Se posticipato temporaneamente (snooze)
+        if (task.snoozedUntil && now < task.snoozedUntil) {
+          return;
+        }
+
+        const repeatIntervalMs = (task.repeatMinutes || 5) * 60 * 1000;
+        const shouldTriggerNow =
+          !task.lastNotifiedAt || (now - task.lastNotifiedAt >= repeatIntervalMs);
+
+        if (shouldTriggerNow) {
+          task.nagCount = (task.nagCount || 0) + 1;
+          task.lastNotifiedAt = now;
+          task.snoozedUntil = null;
+          stateChanged = true;
+          newlyTriggeredTask = task;
+
+          // Invia notifica di sistema
+          const priorityLabel = task.priority === 'critical' ? 'URGENTE' : (task.priority === 'high' ? 'Importante' : 'Promemoria');
+          sendBrowserNotification(
+            `🔔 Sollecito #${task.nagCount} (${priorityLabel})`,
+            `${task.title} — Clicca qui e segna come completato!`,
+            `task-${task.id}`
+          );
+        }
+      });
+
+      if (stateChanged) {
+        saveState();
+        renderAll();
+      }
+
+      // Se è scattato un nuovo sollecito o c'è un task scaduto non ancora aperto nel modal
+      if (newlyTriggeredTask) {
+        playAlarmSound(newlyTriggeredTask.priority);
+        openAlarmModal(newlyTriggeredTask.id);
+      } else {
+        updateAlarmBadgeAndQueue();
+      }
+    }
+
+    /**
+     * Mostra il modal ad alta visibilità per il task in allarme
+     */
+    function openAlarmModal(taskId) {
+      const task = tasks.find(t => t.id === taskId && !t.completed);
+      if (!task) return;
+
+      activeAlarmTaskId = task.id;
+      const modal = document.getElementById('alarm-modal');
+      const header = document.getElementById('alarm-modal-header');
+      const badge = document.getElementById('alarm-priority-badge');
+
+      // Adatta colori in base alla priorità
+      if (task.priority === 'critical') {
+        header.className = 'bg-rose-600 text-white px-5 py-4 flex items-center justify-between';
+        badge.className = 'px-2.5 py-1 rounded-xl text-xs font-extrabold bg-white text-rose-600';
+        badge.textContent = 'CRITICA';
+      } else if (task.priority === 'high') {
+        header.className = 'bg-amber-600 text-white px-5 py-4 flex items-center justify-between';
+        badge.className = 'px-2.5 py-1 rounded-xl text-xs font-extrabold bg-white text-amber-700';
+        badge.textContent = 'ALTA';
+      } else {
+        header.className = 'bg-indigo-600 text-white px-5 py-4 flex items-center justify-between';
+        badge.className = 'px-2.5 py-1 rounded-xl text-xs font-extrabold bg-white text-indigo-700';
+        badge.textContent = 'NORMALE';
+      }
+
+      document.getElementById('alarm-nag-counter').textContent = `Sollecito #${task.nagCount || 1}`;
+      document.getElementById('alarm-time-info').textContent = `Previsto alle ${task.time}`;
+      document.getElementById('alarm-repeat-info').textContent = `Ripete ogni ${task.repeatMinutes} min`;
+      document.getElementById('alarm-task-title').textContent = task.title;
+      document.getElementById('btn-snooze-label').textContent = `Posticipa di ${task.repeatMinutes} min (continuerà a suonare)`;
+
+      updateAlarmBadgeAndQueue();
+      modal.classList.remove('hidden');
+    }
+
+    function closeAlarmModal() {
+      document.getElementById('alarm-modal').classList.add('hidden');
+      activeAlarmTaskId = null;
+    }
+
+    function updateAlarmBadgeAndQueue() {
+      const now = Date.now();
+      const alarmingTasks = tasks.filter(t => isTaskDueOrAlarming(t, now));
+      const badge = document.getElementById('active-alarm-badge');
+      const queueInfo = document.getElementById('alarm-queue-info');
+      const queueText = document.getElementById('alarm-queue-text');
+
+      if (alarmingTasks.length > 0) {
+        badge.classList.remove('hidden');
+        badge.textContent = `${alarmingTasks.length} in allarme`;
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      if (alarmingTasks.length > 1) {
+        queueInfo.classList.remove('hidden');
+        queueText.textContent = `+${alarmingTasks.length - 1} altr${alarmingTasks.length - 1 === 1 ? 'o promemoria' : 'i promemoria'} in attesa`;
+      } else {
+        queueInfo.classList.add('hidden');
+      }
+    }
+
+    /**
+     * Completa il task attivo nel modal di allarme e passa all'eventuale successivo in coda
+     */
+    function completeActiveAlarmTask() {
+      if (!activeAlarmTaskId) return;
+      toggleTaskCompleted(activeAlarmTaskId, true);
+
+      // Controlla se ci sono altri task scaduti non completati
+      const now = Date.now();
+      const nextAlarming = tasks.find(t => isTaskDueOrAlarming(t, now));
+      if (nextAlarming) {
+        openAlarmModal(nextAlarming.id);
+      } else {
+        closeAlarmModal();
+      }
+    }
+
+    /**
+     * Posticipa di X minuti il task corrente, ma resta attivo e riprenderà a suonare
+     */
+    function snoozeActiveAlarmTask() {
+      if (!activeAlarmTaskId) return;
+      const task = tasks.find(t => t.id === activeAlarmTaskId);
+      if (task) {
+        const mins = task.repeatMinutes || 5;
+        task.snoozedUntil = Date.now() + mins * 60 * 1000;
+        task.lastNotifiedAt = Date.now();
+        saveState();
+        renderAll();
+        showToast(`Posticipato di ${mins} min. Suonerà di nuovo finché non lo completi!`, 'warning');
+      }
+
+      // Se c'è un altro allarme non posticipato, mostralo, altrimenti chiudi
+      const now = Date.now();
+      const nextAlarming = tasks.find(t => isTaskDueOrAlarming(t, now) && (!t.snoozedUntil || now >= t.snoozedUntil) && t.id !== activeAlarmTaskId);
+      if (nextAlarming) {
+        openAlarmModal(nextAlarming.id);
+      } else {
+        closeAlarmModal();
+      }
+    }
+
+    /**
+     * =========================================================================
+     * CRUD APPUNTI / TASK
+     * =========================================================================
+     */
+    function openTaskModal(editTaskId = null) {
+      initAudioContext();
+      const modal = document.getElementById('task-modal');
+      const formTitle = document.getElementById('modal-form-title');
+      const idInput = document.getElementById('task-id');
+      const titleInput = document.getElementById('task-title');
+      const dateInput = document.getElementById('task-date');
+      const timeInput = document.getElementById('task-time');
+      const repeatInput = document.getElementById('task-repeat');
+
+      if (editTaskId) {
+        const task = tasks.find(t => t.id === editTaskId);
+        if (!task) return;
+        formTitle.textContent = 'Modifica Appunto';
+        idInput.value = task.id;
+        titleInput.value = task.title;
+        dateInput.value = task.date;
+        timeInput.value = task.time;
+        repeatInput.value = String(task.repeatMinutes || 5);
+        const radio = document.querySelector(`input[name="task-priority"][value="${task.priority || 'normal'}"]`);
+        if (radio) radio.checked = true;
+      } else {
+        formTitle.textContent = 'Nuovo Appunto';
+        idInput.value = '';
+        titleInput.value = '';
+        dateInput.value = selectedDate;
+
+        // Imposta di default l'orario tra 5 minuti
+        const next5 = new Date(Date.now() + 5 * 60 * 1000);
+        const hh = String(next5.getHours()).padStart(2, '0');
+        const mm = String(next5.getMinutes()).padStart(2, '0');
+        timeInput.value = `${hh}:${mm}`;
+        repeatInput.value = '5';
+        document.querySelector('input[name="task-priority"][value="normal"]').checked = true;
+      }
+
+      modal.classList.remove('hidden');
+      setTimeout(() => titleInput.focus(), 120);
+    }
+
+    function closeTaskModal() {
+      document.getElementById('task-modal').classList.add('hidden');
+    }
+
+    function setQuickOffsetMinutes(mins) {
+      const target = new Date(Date.now() + mins * 60 * 1000);
+      document.getElementById('task-date').value = formatDateYYYYMMDD(target);
+      const hh = String(target.getHours()).padStart(2, '0');
+      const mm = String(target.getMinutes()).padStart(2, '0');
+      document.getElementById('task-time').value = `${hh}:${mm}`;
+    }
+
+    function saveTask(event) {
+      event.preventDefault();
+      initAudioContext();
+
+      const id = document.getElementById('task-id').value;
+      const title = document.getElementById('task-title').value.trim();
+      const date = document.getElementById('task-date').value;
+      const time = document.getElementById('task-time').value;
+      const repeatMinutes = parseInt(document.getElementById('task-repeat').value, 10) || 5;
+      const priority = document.querySelector('input[name="task-priority"]:checked')?.value || 'normal';
+
+      if (!title || !date || !time) return;
+
+      if (id) {
+        const idx = tasks.findIndex(t => t.id === id);
+        if (idx !== -1) {
+          tasks[idx] = {
+            ...tasks[idx],
+            title,
+            date,
+            time,
+            repeatMinutes,
+            priority,
+            // Resetta lo stato di notifica se l'utente ha cambiato orario/data
+            lastNotifiedAt: null,
+            snoozedUntil: null
+          };
+          showToast('Appunto aggiornato!', 'success');
+        }
+      } else {
+        const newTask = {
+          id: 'task-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          title,
+          date,
+          time,
+          repeatMinutes,
+          priority,
+          completed: false,
+          nagCount: 0,
+          lastNotifiedAt: null,
+          snoozedUntil: null,
+          createdAt: Date.now()
+        };
+        tasks.push(newTask);
+        showToast('Promemoria salvato! Ti avviserò finché non è fatto.', 'success');
+      }
+
+      selectedDate = date;
+      saveState();
+      closeTaskModal();
+      renderAll();
+      runNaggingEngine();
+    }
+
+    function toggleTaskCompleted(taskId, forceComplete = null) {
+      initAudioContext();
+      const task = tasks.find(t => t.id === taskId);
+      if (!task) return;
+
+      task.completed = forceComplete !== null ? forceComplete : !task.completed;
+      if (task.completed) {
+        task.snoozedUntil = null;
+        showToast('Ottimo lavoro! Task segnata come completata.', 'success');
+      } else {
+        task.lastNotifiedAt = null;
+        showToast('Task riattivata.', 'info');
+      }
+
+      saveState();
+      renderAll();
+    }
+
+    function deleteTask(taskId) {
+      openConfirmModal(
+        'Elimina appunto',
+        'Vuoi eliminare definitivamente questo promemoria?',
+        () => {
+          tasks = tasks.filter(t => t.id !== taskId);
+          saveState();
+          renderAll();
+          showToast('Appunto eliminato.', 'info');
+        }
+      );
+    }
+
+    function clearCompletedTasks() {
+      const completedCount = tasks.filter(t => t.date === selectedDate && t.completed).length;
+      if (completedCount === 0) {
+        showToast('Nessun appunto completato da rimuovere per questa data.', 'info');
+        return;
+      }
+
+      openConfirmModal(
+        'Pulisci completati',
+        `Vuoi rimuovere ${completedCount} appunt${completedCount === 1 ? 'o completato' : 'i completati'} di questa giornata?`,
+        () => {
+          tasks = tasks.filter(t => !(t.date === selectedDate && t.completed));
+          saveState();
+          renderAll();
+          showToast('Appunti completati rimossi.', 'success');
+        }
+      );
+    }
+
+    /**
+     * =========================================================================
+     * NAVIGAZIONE DATE E FILTRI
+     * =========================================================================
+     */
+    function selectQuickDate(type) {
+      selectedDate = type === 'tomorrow' ? getTomorrowStr() : getTodayStr();
+      renderAll();
+    }
+
+    function selectCustomDate(dateVal) {
+      if (!dateVal) return;
+      selectedDate = dateVal;
+      renderAll();
+    }
+
+    function setFilter(filter) {
+      currentFilter = filter;
+      renderAll();
+    }
+
+    function formatReadableDate(dateStr) {
+      const today = getTodayStr();
+      const tomorrow = getTomorrowStr();
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dateObj = new Date(y, m - 1, d);
+      const formatted = dateObj.toLocaleDateString('it-IT', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long'
+      });
+
+      if (dateStr === today) return `Oggi • ${formatted}`;
+      if (dateStr === tomorrow) return `Domani • ${formatted}`;
+      return formatted;
+    }
+
+    /**
+     * =========================================================================
+     * RENDERING DELL'INTERFACCIA
+     * =========================================================================
+     */
+    function renderAll() {
+      renderDateSelector();
+      renderFilterButtons();
+      renderTasksList();
+      updateAlarmBadgeAndQueue();
+      lucide.createIcons();
+    }
+
+    function renderDateSelector() {
+      const today = getTodayStr();
+      const tomorrow = getTomorrowStr();
+
+      const btnToday = document.getElementById('date-btn-today');
+      const btnTomorrow = document.getElementById('date-btn-tomorrow');
+      const customLabel = document.getElementById('custom-date-label');
+      const datePicker = document.getElementById('date-picker-input');
+
+      datePicker.value = selectedDate;
+
+      const activeClass = 'bg-indigo-600 text-white shadow-sm';
+      const inactiveClass = 'bg-slate-100 text-slate-600 hover:bg-slate-200';
+
+      btnToday.className = `date-pill px-4 py-2 rounded-xl text-xs font-bold transition shrink-0 ${selectedDate === today ? activeClass : inactiveClass}`;
+      btnTomorrow.className = `date-pill px-4 py-2 rounded-xl text-xs font-bold transition shrink-0 ${selectedDate === tomorrow ? activeClass : inactiveClass}`;
+
+      if (selectedDate !== today && selectedDate !== tomorrow) {
+        const [, m, d] = selectedDate.split('-');
+        customLabel.textContent = `${d}/${m}`;
+        customLabel.parentElement.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold cursor-pointer transition shadow-sm';
+      } else {
+        customLabel.textContent = 'Altra data';
+        customLabel.parentElement.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer transition';
+      }
+
+      document.getElementById('selected-date-readable').textContent = formatReadableDate(selectedDate);
+
+      // Calcolo progresso giornaliero
+      const dayTasks = tasks.filter(t => t.date === selectedDate);
+      const completedCount = dayTasks.filter(t => t.completed).length;
+      const totalCount = dayTasks.length;
+      const pct = totalCount === 0 ? 0 : Math.round((completedCount / totalCount) * 100);
+
+      document.getElementById('daily-progress-text').textContent = `${completedCount}/${totalCount} completati`;
+      document.getElementById('daily-progress-bar').style.width = `${pct}%`;
+    }
+
+    function renderFilterButtons() {
+      const now = Date.now();
+      const dayTasks = tasks.filter(t => t.date === selectedDate);
+
+      const alarmCount = dayTasks.filter(t => isTaskDueOrAlarming(t, now)).length;
+      const pendingCount = dayTasks.filter(t => !t.completed && !isTaskDueOrAlarming(t, now)).length;
+      const completedCount = dayTasks.filter(t => t.completed).length;
+
+      document.getElementById('count-all').textContent = dayTasks.length;
+      document.getElementById('count-alarm').textContent = alarmCount;
+      document.getElementById('count-pending').textContent = pendingCount;
+      document.getElementById('count-completed').textContent = completedCount;
+
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const f = btn.getAttribute('data-filter');
+        if (f === currentFilter) {
+          btn.className = 'filter-btn px-3.5 py-2 rounded-xl text-xs font-bold transition shrink-0 flex items-center gap-1.5 bg-slate-900 text-white shadow-xs';
+        } else {
+          btn.className = 'filter-btn px-3.5 py-2 rounded-xl text-xs font-bold transition shrink-0 flex items-center gap-1.5 bg-white text-slate-600 border border-slate-200/80 hover:bg-slate-100';
+        }
+      });
+    }
+
+    function renderTasksList() {
+      const container = document.getElementById('tasks-container');
+      const now = Date.now();
+
+      let filtered = tasks.filter(t => t.date === selectedDate);
+
+      if (currentFilter === 'alarm') {
+        filtered = filtered.filter(t => isTaskDueOrAlarming(t, now));
+      } else if (currentFilter === 'pending') {
+        filtered = filtered.filter(t => !t.completed && !isTaskDueOrAlarming(t, now));
+      } else if (currentFilter === 'completed') {
+        filtered = filtered.filter(t => t.completed);
+      }
+
+      // Ordina: prima quelli in allarme, poi da fare per orario, infine completati
+      filtered.sort((a, b) => {
+        if (a.completed !== b.completed) return a.completed ? 1 : -1;
+        const aAlarm = isTaskDueOrAlarming(a, now);
+        const bAlarm = isTaskDueOrAlarming(b, now);
+        if (aAlarm !== bAlarm) return aAlarm ? -1 : 1;
+        return a.time.localeCompare(b.time);
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="flex flex-col items-center justify-center text-center py-12 px-4 bg-white rounded-3xl border border-dashed border-slate-200">
+            <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-500 flex items-center justify-center mb-3">
+              <i data-lucide="clipboard-check" class="w-7 h-7"></i>
+            </div>
+            <h3 class="text-sm font-extrabold text-slate-800">Nessun appunto qui</h3>
+            <p class="text-xs text-slate-500 mt-1 max-w-[240px]">
+              Tocca <strong>"Nuovo Appunto"</strong> in basso per aggiungere una cosa da fare con promemoria insistente.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(task => {
+        const isAlarming = isTaskDueOrAlarming(task, now);
+        const isSnoozed = isAlarming && task.snoozedUntil && now < task.snoozedUntil;
+
+        // Configurazione badge priorità
+        const priorityConfig = {
+          normal: { label: 'Normale', cls: 'bg-sky-50 text-sky-700 border-sky-200' },
+          high: { label: 'Alta', cls: 'bg-amber-50 text-amber-700 border-amber-200' },
+          critical: { label: 'Critica', cls: 'bg-rose-50 text-rose-700 border-rose-200' }
+        }[task.priority || 'normal'];
+
+        // Stile card in base allo stato
+        let cardBorder = 'border-slate-200/90 bg-white';
+        if (task.completed) {
+          cardBorder = 'border-slate-200/60 bg-slate-50/80 opacity-75';
+        } else if (isAlarming) {
+          cardBorder = 'border-rose-400 bg-rose-50/40 ring-2 ring-rose-500/20';
+        }
+
+        return `
+          <article class="rounded-3xl border ${cardBorder} p-4 shadow-xs transition-all">
+            <div class="flex items-start justify-between gap-3">
+              <!-- Pulsante Checkbox Grande Pollice -->
+              <button type="button" onclick="toggleTaskCompleted('${task.id}')"
+                aria-label="Segna come completato"
+                class="mt-0.5 w-7 h-7 rounded-xl border-2 flex items-center justify-center shrink-0 transition active:scale-90 ${
+                  task.completed
+                    ? 'bg-emerald-500 border-emerald-500 text-white'
+                    : isAlarming
+                      ? 'border-rose-500 bg-white text-transparent hover:bg-rose-50'
+                      : 'border-slate-300 bg-white text-transparent hover:border-indigo-500'
+                }">
+                <i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>
+              </button>
+
+              <!-- Contenuto Appunto -->
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                  <!-- Orario -->
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-extrabold ${
+                    task.completed
+                      ? 'bg-slate-200/70 text-slate-500'
+                      : isAlarming
+                        ? 'bg-rose-600 text-white'
+                        : 'bg-indigo-50 text-indigo-700'
+                  }">
+                    <i data-lucide="clock" class="w-3 h-3"></i>
+                    ${task.time}
+                  </span>
+
+                  <!-- Ripetizione -->
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600">
+                    <i data-lucide="repeat" class="w-3 h-3"></i>
+                    ogni ${task.repeatMinutes}m
+                  </span>
+
+                  <!-- Priorità -->
+                  <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold border ${priorityConfig.cls}">
+                    ${priorityConfig.label}
+                  </span>
+                </div>
+
+                <!-- Testo dell'appunto -->
+                <p class="text-sm font-bold leading-snug break-words ${
+                  task.completed ? 'line-through text-slate-400' : 'text-slate-900'
+                }">
+                  ${escapeHTML(task.title)}
+                </p>
+
+                <!-- Contatore solleciti inviati & stato allarme -->
+                <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    ${
+                      task.nagCount > 0
+                        ? `<span class="inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-1 rounded-xl ${
+                            task.completed
+                              ? 'bg-slate-100 text-slate-500'
+                              : 'bg-rose-100 text-rose-700'
+                          }">
+                            <i data-lucide="bell-ring" class="w-3 h-3 ${!task.completed && isAlarming ? 'animate-ring' : ''}"></i>
+                            ${task.nagCount} ${task.nagCount === 1 ? 'sollecito inviato' : 'solleciti inviati'}
+                          </span>`
+                        : `<span class="text-[11px] font-medium text-slate-400">In attesa dell'orario</span>`
+                    }
+                    ${
+                      isSnoozed
+                        ? `<span class="text-[11px] font-bold text-amber-600">• Posticipato</span>`
+                        : ''
+                    }
+                  </div>
+
+                  <!-- Azioni Modifica / Elimina -->
+                  <div class="flex items-center gap-1">
+                    ${
+                      !task.completed && isAlarming
+                        ? `<button type="button" onclick="openAlarmModal('${task.id}')"
+                            class="px-2.5 py-1.5 rounded-xl bg-rose-600 text-white text-[11px] font-extrabold shadow-xs active:scale-95">
+                            Apri Allarme
+                          </button>`
+                        : ''
+                    }
+                    <button type="button" onclick="openTaskModal('${task.id}')" title="Modifica"
+                      class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center active:scale-95">
+                      <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                    </button>
+                    <button type="button" onclick="deleteTask('${task.id}')" title="Elimina"
+                      class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 flex items-center justify-center active:scale-95">
+                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pulsante rapido "Task fatta" ben visibile se il task è in allarme -->
+            ${
+              !task.completed && isAlarming
+                ? `<button type="button" onclick="toggleTaskCompleted('${task.id}', true)"
+                    class="mt-3 w-full py-2.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm transition">
+                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                    <span>Segna come completato / Task fatta</span>
+                  </button>`
+                : ''
+            }
+          </article>
+        `;
+      }).join('');
+    }
+
+    /**
+     * =========================================================================
+     * UTILITY UI: TOAST, MODALS E OROLOGIO LIVE
+     * =========================================================================
+     */
+    function escapeHTML(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+
+      const colors = {
+        success: 'bg-emerald-900 text-white border-emerald-700',
+        warning: 'bg-amber-900 text-white border-amber-700',
+        info: 'bg-slate-900 text-white border-slate-700'
+      }[type] || 'bg-slate-900 text-white border-slate-700';
+
+      toast.className = `px-4 py-3 rounded-2xl border shadow-xl text-xs font-bold flex items-center gap-2 animate-fade-in ${colors}`;
+      toast.innerHTML = `<span>${escapeHTML(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 3200);
+    }
+
+    function openInfoModal() {
+      document.getElementById('info-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeInfoModal() {
+      document.getElementById('info-modal').classList.add('hidden');
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onConfirm;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      confirmCallback = null;
+    }
+
+    document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+      if (typeof confirmCallback === 'function') {
+        confirmCallback();
+      }
+      closeConfirmModal();
+    });
+
+    function updateLiveClock() {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const dateStr = now.toLocaleDateString('it-IT', { day: '2-digit', month: 'short' });
+      document.getElementById('live-clock').textContent = `${dateStr} • ${timeStr}`;
+    }
+
+    /**
+     * =========================================================================
+     * INIZIALIZZAZIONE
+     * =========================================================================
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateSoundIcon();
+      checkNotificationPermissionUI();
+      updateLiveClock();
+      renderAll();
+
+      // Aggiorna orologio ogni secondo
+      setInterval(updateLiveClock, 1000);
+
+      // Motore di controllo promemoria insistenti ogni 5 secondi
+      setInterval(runNaggingEngine, 5000);
+
+      // Primo controllo immediato dopo 800ms
+      setTimeout(runNaggingEngine, 800);
+
+      // Sblocca AudioContext al primo tocco sullo schermo (requisito browser mobile)
+      document.body.addEventListener('touchstart', initAudioContext, { once: true });
+      document.body.addEventListener('click', initAudioContext, { once: true });
+    });
+  </script>
+</body>
+</html>
